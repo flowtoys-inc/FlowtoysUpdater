@@ -308,7 +308,7 @@ TEST_CASE("misses before flashing starts are not counted towards a disconnect")
 TEST_CASE("a read-back of another version fails and skips AppReset")
 {
 	Faults f;
-	f.versionAfterFlash = 0x0208;
+	f.versionAfterFlash = (uint16_t)0x0208;
 	Rig rig(f);
 	rig.flash();
 
