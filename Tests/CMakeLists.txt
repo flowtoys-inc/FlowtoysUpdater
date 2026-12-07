@@ -17,7 +17,8 @@ target_sources(FlowtoysUpdaterTests PRIVATE
     ${CMAKE_SOURCE_DIR}/Source/PropSession.cpp
     CliTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/Cli.cpp
-    FirmwareCatalogTests.cpp)
+    FirmwareCatalogTests.cpp
+    UpdateManifestTests.cpp)
 
 target_include_directories(FlowtoysUpdaterTests PRIVATE ${CMAKE_SOURCE_DIR}/Source)
 

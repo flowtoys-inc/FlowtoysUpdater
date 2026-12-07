@@ -19,7 +19,7 @@ also updates itself.
 | [`HID-PROTOCOL.md`](HID-PROTOCOL.md) | USB VID/PIDs, 64-byte HID framing, bootloader commands and responses, hardware revisions, the per-prop flash sequence and failure behavior. **Frozen**: fielded bootloaders depend on it. |
 | [`FIRMWARE-FORMAT.md`](FIRMWARE-FORMAT.md) | The `.fwimg` ZIP (`data` + `meta` JSON), the `firmwares.php` server index, the local cache. |
 | [`BUILDING.md`](BUILDING.md) | Prerequisites and build commands for macOS, Windows and Linux, the udev rule, tests, warnings and formatting. |
-| [`RELEASING.md`](RELEASING.md) | release-please flow, artifact naming contract, `update.json` schema, macOS signing and notarization, publishing to flow-toys.com, dependency updates. |
+| [`RELEASING.md`](RELEASING.md) | release-please flow, artifact naming contract, `update.json` schema, macOS signing and notarization, publishing to the `fusion/` bucket prefix, dependency updates. |
 | [`DISTRIBUTION.md`](DISTRIBUTION.md) | Where users download the app, the help articles the app links to (edit in place, never delete), the Windows no-signing decision. |
 
 ---
@@ -33,7 +33,7 @@ also updates itself.
 | Touch the flash state machine | [HID-PROTOCOL](HID-PROTOCOL.md#flash-sequence-per-prop-one-thread-each) | `Source/PropSession.cpp` (`runFlash`, erase sizes in `PropSession.h` `eraseSizeFor`), `Source/PropTransport.h` (the seam), `Source/HidTransport.h`, `Source/Prop.cpp` (thread + events), `Source/FlashOutcome.h` (post-flash read-back verdict and end-screen text), `Tests/PropSessionTests.cpp` + `Tests/FakeBootloader.h`, `Tests/FlashOutcomeTests.cpp` |
 | Change hardware-revision compatibility rules | [HID-PROTOCOL](HID-PROTOCOL.md#hardware-revisions), [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/VersionUtils.h`, `Tests/FirmwareImageTests.cpp` |
 | Parse `.fwimg` / change firmware download or cache | [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/FirmwareManager.cpp`, `Source/FirmwareManager.h:82` (`remoteHost`) |
-| Change the self-updater | [RELEASING](RELEASING.md#updatejson-schema-what-the-client-actually-reads) | `Source/AppUpdater.cpp`, `Source/Main.cpp:41` (`update.json` URL) |
+| Change the self-updater | [RELEASING](RELEASING.md#updatejson-schema-what-the-client-actually-reads) | `Source/AppUpdater.cpp`, `Source/UpdateManifest.h` (URLs, download check), `Tests/UpdateManifestTests.cpp` |
 | Change the command line (`--list`, `--flash`) | [ARCHITECTURE](ARCHITECTURE.md#headless-mode) | `Source/Cli.{h,cpp}`, `Source/CliHid.cpp`, `Source/Main.cpp`, `Tests/CliTests.cpp`, `Launch smoke test` in `.github/workflows/build.yml` |
 | Fix cross-thread UI updates | [ARCHITECTURE](ARCHITECTURE.md#threads-and-events) | `Source/QueuedNotifier.h` |
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |

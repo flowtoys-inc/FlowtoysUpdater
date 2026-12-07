@@ -19,7 +19,7 @@ If only Command Line Tools are selected on the machine, prefix with
 ## Hard constraints (backward compatibility)
 
 - **Never change**: the HID protocol ([`brain/HID-PROTOCOL.md`](brain/HID-PROTOCOL.md)), the `.fwimg` format, USB VID/PIDs, the artifact naming contract `FlowtoysUpdater-{osx|win-x64|linux}-<version>.<ext>`, product name `FlowtoysUpdater`, bundle id `com.benkuper.flowtoysupdater`, or the firmware cache location. Fielded 1.x installs depend on all of these.
-- Firmware comes over HTTPS from `updater.flowtoys.com/firmware/` (`Source/FirmwareCatalog.h`). Self-update (`update.json`, `/fusion/app/`) is still plain HTTP on flow-toys.com, so `NSAllowsArbitraryLoads` must stay until that moves (issue #12). Fielded installs still read `http://flow-toys.com/fusion/*`; keep it serving.
+- Firmware comes over HTTPS from `updater.flowtoys.com/firmware/` (`Source/FirmwareCatalog.h`). Self-update reads `update.json` and `/fusion/app/` over HTTPS from `updater.flowtoys.com/fusion/` (`Source/UpdateManifest.h`), the same bucket objects that fielded installs still read as `http://flow-toys.com/fusion/*`; keep that serving. App Transport Security is on: don't add `NSAllowsArbitraryLoads` back.
 - The version number lives ONLY in `CMakeLists.txt` `project(VERSION)`, bumped by release-please (never by hand); release tags `vX.Y.Z` must equal it (CI enforces).
 
 ## Workflow
