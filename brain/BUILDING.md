@@ -78,6 +78,16 @@ ctest --test-dir build --output-on-failure
 
 Pass `-DFLOWTOYS_BUILD_TESTS=OFF` at configure time to skip the test target entirely.
 
+### Launch smoke test
+
+CI also launches the built app on every platform (`Launch smoke test` in `build.yml`): `--version` must
+print `FlowtoysUpdater <project version>` and `--list` must exit 0. Linux runs it under `xvfb-run`. To run
+it locally on macOS:
+
+```bash
+build/FlowtoysUpdater_artefacts/Release/FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater --version
+```
+
 ## Warnings and formatting
 
 `-Wall -Wextra` (`/W4` on MSVC) are always on for the app and the tests. CI also passes `-DFLOWTOYS_WARNINGS_AS_ERRORS=ON`, which adds `-Werror` (`/WX`); use it locally before pushing:

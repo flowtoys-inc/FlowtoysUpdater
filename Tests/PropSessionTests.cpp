@@ -41,17 +41,6 @@ struct TestHooks : PropSession::Hooks
 	}
 };
 
-// An image with a recognizable byte pattern, padded to whole Data packets
-// like FirmwareImage does.
-juce::MemoryBlock makeImage(int bytes)
-{
-	const int padded = (bytes + DATA_PACKET_MAX_LENGTH - 1) / DATA_PACKET_MAX_LENGTH * DATA_PACKET_MAX_LENGTH;
-	juce::MemoryBlock b((size_t)padded, true);
-	for (int i = 0; i < bytes; i++)
-		b[i] = (char)((i * 7 + 3) & 0xff);
-	return b;
-}
-
 struct Rig
 {
 	std::unique_ptr<FakeBootloader> owned;
@@ -64,7 +53,7 @@ struct Rig
 		owned(std::make_unique<FakeBootloader>(type, hwRev, oldFwRev, imageFwRev, faults)),
 		fake(*owned),
 		session(std::move(owned), type),
-		image(makeImage(imageBytes))
+		image(fakeImage(imageBytes))
 	{
 	}
 

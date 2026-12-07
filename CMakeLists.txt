@@ -73,6 +73,8 @@ target_sources(FlowtoysUpdater PRIVATE
     Source/FirmwareManager.cpp
     Source/Prop.cpp
     Source/PropSession.cpp
+    Source/Cli.cpp
+    Source/CliHid.cpp
     Source/PropManager.cpp
     Source/Screen.cpp
     Source/ScreenManager.cpp
@@ -81,6 +83,11 @@ target_sources(FlowtoysUpdater PRIVATE
     Source/FirmwareChooserScreen.cpp
     Source/UploadScreen.cpp
     Source/EndScreen.cpp)
+
+# The headless CLI's console hookup; WinConsole.cpp explains why.
+if(WIN32)
+    target_sources(FlowtoysUpdater PRIVATE Source/WinConsole.cpp)
+endif()
 
 # Keeps the existing `#include "hidapi.h"` working unchanged.
 target_include_directories(FlowtoysUpdater PRIVATE ThirdParty/hidapi/hidapi)

@@ -34,6 +34,7 @@ also updates itself.
 | Change hardware-revision compatibility rules | [HID-PROTOCOL](HID-PROTOCOL.md#hardware-revisions), [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/VersionUtils.h`, `Tests/FirmwareImageTests.cpp` |
 | Parse `.fwimg` / change firmware download or cache | [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/FirmwareManager.cpp`, `Source/FirmwareManager.h:82` (`remoteHost`) |
 | Change the self-updater | [RELEASING](RELEASING.md#updatejson-schema-what-the-client-actually-reads) | `Source/AppUpdater.cpp`, `Source/Main.cpp:41` (`update.json` URL) |
+| Change the command line (`--list`, `--flash`) | [ARCHITECTURE](ARCHITECTURE.md#headless-mode) | `Source/Cli.{h,cpp}`, `Source/CliHid.cpp`, `Source/Main.cpp`, `Tests/CliTests.cpp`, `Launch smoke test` in `.github/workflows/build.yml` |
 | Fix cross-thread UI updates | [ARCHITECTURE](ARCHITECTURE.md#threads-and-events) | `Source/QueuedNotifier.h` |
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |
 | Change CI | [BUILDING](BUILDING.md), [RELEASING](RELEASING.md) | `.github/workflows/build.yml`, `pr-checks.yml` |
