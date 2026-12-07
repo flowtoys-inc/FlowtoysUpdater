@@ -80,7 +80,7 @@ void PropSession::sendData(const char* data, int length)
 	sendPacket(s);
 }
 
-void PropSession::sendGetStatus()
+bool PropSession::sendGetStatus()
 {
 	MemoryOutputStream s;
 	s.writeInt(Command::GetStatus);
@@ -100,6 +100,7 @@ void PropSession::sendGetStatus()
 		statusRawMessage = result->readString();
 
 		DBG("Status response : " << cmd << " / " << deviceAckStatus << " / " << deviceStatus << " : " << statusRawMessage);
+		return true;
 	}
 	else
 	{
@@ -111,6 +112,8 @@ void PropSession::sendGetStatus()
 
 		DBG("NO RESPONSE ! ");
 	}
+
+	return false;
 }
 
 bool PropSession::sendGetVersion(Subject subject)
@@ -320,16 +323,19 @@ void PropSession::runFlash(Hooks& hooks)
 
 	while (!hooks.shouldExit())
 	{
-		sendGetStatus();
+		bool answered = sendGetStatus();
 		if (deviceStatus == Error)
 		{
 			DBG("ERROR ! " << statusRawMessage);
 			fail(hooks);
 			return;
 		}
-		else if (deviceStatus == ProgramIdle && deviceAckStatus < totalBytesToSend)
+		else if (answered && deviceStatus == ProgramIdle && deviceAckStatus < totalBytesToSend)
 		{
-			//The device's acknowledged offset is the write cursor.
+			//The device's acknowledged offset is the write cursor. Only trust
+			//a fresh one: after a missed reply the device may already have
+			//taken the last packet, and Data carries no offset, so bytes
+			//built from the stale ack would be written further on (#68).
 			char data[DATA_PACKET_MAX_LENGTH];
 			memset(data, 0, sizeof(char) * DATA_PACKET_MAX_LENGTH);
 			dataBlock->copyTo(data, deviceAckStatus, DATA_PACKET_MAX_LENGTH);

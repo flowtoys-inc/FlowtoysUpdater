@@ -129,7 +129,7 @@ public:
 	void sendAppReset(Subject subject);
 	void sendUpdate(int _totalBytesToSend);
 	void sendData(const char* data, int length);
-	void sendGetStatus();
+	bool sendGetStatus();                 //false if the device did not answer
 	bool sendGetVersion(Subject subject); //false if the device did not answer
 	void discardPendingInput();
 

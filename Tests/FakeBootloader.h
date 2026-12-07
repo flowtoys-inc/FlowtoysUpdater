@@ -62,6 +62,10 @@ struct FakeBootloaderFaults
 	// When ProgramDone is reported, queue one extra late status reply,
 	// as if an earlier reply had arrived after its read timed out.
 	bool lateReplyAtProgramDone = false;
+	// Once this many Data packets were taken, lose the reply to the next
+	// GetStatus (once). The prop did take the packet before it, so its ack
+	// has moved on while the host still holds the previous one (#68).
+	std::optional<int> lostStatusReplyAfterDataPackets;
 };
 
 class FakeBootloader : public PropTransport
@@ -166,6 +170,7 @@ private:
 	bool droppedData = false;
 	int silencedSoFar = 0; // requests left unanswered so far
 	bool backOnBus = false;
+	bool lostStatusReply = false;
 	juce::String message;
 	std::deque<juce::MemoryBlock> replies;
 
@@ -185,7 +190,7 @@ private:
 		//Off the bus, the prop never saw what was sent while it was gone:
 		//it is back only from the next request that expects a reply. (Data
 		//has no offset field, so a Data packet the host built from a stale
-		//ack would land at the wrong place; that is a host-side hazard, not modeled here.)
+		//ack would land at the wrong place: lostStatusReplyAfterDataPackets models that.)
 		if (!backOnBus)
 		{
 			if (!asksReply) return true;
@@ -239,6 +244,13 @@ private:
 			}
 			else
 				ack = eraseSize() * pollsInPhase / erasePolls;
+		}
+
+		if (faults.lostStatusReplyAfterDataPackets.has_value() && dataPackets >= *faults.lostStatusReplyAfterDataPackets &&
+			!lostStatusReply)
+		{
+			lostStatusReply = true;
+			return;
 		}
 
 		queueStatus();

@@ -291,6 +291,21 @@ TEST_CASE("the disconnect rule is exactly 20 consecutive misses, as brain/HID-PR
 	}
 }
 
+TEST_CASE("a lost status reply never makes the host resend data from a stale offset (#68)")
+{
+	// The prop took Data at 120 and moved its ack to 180, but the status
+	// reply saying so is lost. Data has no offset field, so bytes built from
+	// the stale 120 would be written at 180.
+	Faults f;
+	f.lostStatusReplyAfterDataPackets = 3;
+	Rig rig(f);
+	rig.flash();
+
+	CHECK(rig.hooks.finished == std::vector<bool>{true});
+	CHECK(rig.flashMatchesImage());
+	CHECK(rig.fake.dataPackets == (int)rig.image.getSize() / DATA_PACKET_MAX_LENGTH);
+}
+
 TEST_CASE("misses before flashing starts are not counted towards a disconnect")
 {
 	struct Deaf : PropTransport
