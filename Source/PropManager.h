@@ -54,7 +54,6 @@ public:
 	void reset();
 
 	Prop* getItemWithSerial(StringRef serial);
-	Prop* getItemWithHidDevice(hid_device* device);
 
 	Prop* openDevice(hid_device_info* deviceInfo);
 

@@ -43,7 +43,7 @@ Pull requests are welcome. The flowtoys-inc rules for every repo are in [CONTRIB
 - Before pushing, format the code and build with warnings as errors:
 
   ```bash
-  uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp
+  uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp Tests/*.h
   cmake -B build -DCMAKE_BUILD_TYPE=Release -DFLOWTOYS_WARNINGS_AS_ERRORS=ON
   cmake --build build --parallel && ctest --test-dir build --output-on-failure
   ```
