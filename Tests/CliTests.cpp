@@ -309,7 +309,7 @@ TEST_CASE("cli --flash: a read-back of other firmware is reported as such")
 {
 	Bus bus;
 	FakeBootloader::Faults wrong;
-	wrong.versionAfterFlash = 0x0101;
+	wrong.versionAfterFlash = (uint16_t)0x0101;
 	bus.addBootloader(CLUB, 0x600, wrong);
 
 	CHECK(Cli::flash(image(CLUB, 0x600), bus.props, false, bus.print, bus.noSleep) == Cli::FlashFailed);
