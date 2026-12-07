@@ -11,6 +11,7 @@
 #include "PropManager.h"
 #include "hidapi.h"
 #include "FirmwareManager.h"
+#include "HidTransport.h"
 
 juce_ImplementSingleton(PropManager)
 
@@ -111,14 +112,6 @@ Prop *PropManager::getItemWithSerial(StringRef serial)
 {
 	for (auto &d : props)
 		if (d->serial == serial) return d;
-	return nullptr;
-}
-
-Prop *PropManager::getItemWithHidDevice(hid_device *device)
-{
-
-	for (auto &d : props)
-		if (d->device == device) return d;
 	return nullptr;
 }
 
@@ -253,15 +246,8 @@ void PropManager::resetPropToBootloader(hid_device_info *deviceInfo)
 	if (d != nullptr)
 	{
 		DBG("Reset device to bootloader");
-		MemoryOutputStream data;
-		data.writeByte(0);
-		data.writeInt(Prop::Command::AppReset);
-		data.writeInt(Prop::Subject::Bootloader);
-		while (data.getDataSize() < PACKET_SIZE + 1)
-			data.writeByte(0); //prepend report id
-
-		hid_write(d, (const unsigned char *)data.getData(), data.getDataSize());
-		hid_close(d); //this leaked a handle per 100ms poll tick (#10)
+		HidTransport transport(d); //closes the handle when it goes out of scope; this leaked a handle per 100ms poll tick (#10)
+		transport.write(PropSession::appResetPacket(PropSession::Subject::Bootloader));
 	}
 	else
 	{

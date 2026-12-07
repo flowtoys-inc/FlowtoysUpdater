@@ -91,7 +91,7 @@ It is off by default so a newer compiler's new warnings never break a user's bui
 Code is formatted with clang-format, using the committed `.clang-format` (tabs, Allman braces) at the version CI pins:
 
 ```bash
-uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp    # or: pipx run clang-format==23.1.3 ...
+uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp Tests/*.h    # or: pipx run clang-format==23.1.3 ...
 ```
 
 CI fails the `clang-format` job if a file would change.

@@ -1,6 +1,6 @@
 # USB HID bootloader protocol
 
-How the app flashes a prop. Everything here is implemented in `Source/Prop.{h,cpp}` and `Source/PropManager.cpp`; nothing in this protocol may change without coordinating with the firmware/bootloader on the props (backward compatibility is a hard requirement).
+How the app flashes a prop. Everything here is implemented in `Source/PropSession.{h,cpp}` (commands, responses, the flash sequence), `Source/HidTransport.h` (report ID, hidapi reads and writes) and `Source/PropManager.cpp` (discovery); `Tests/FakeBootloader.h` simulates the device side for the unit tests; nothing in this protocol may change without coordinating with the firmware/bootloader on the props (backward compatibility is a hard requirement).
 
 ## Device identification
 
@@ -16,7 +16,7 @@ Every prop exposes two USB personalities: **app mode** (normal operation) and **
 - A **Capsule** must be put into bootloader mode by hand (button sequence; the app links to instructions).
   A Capsule plugged in while switched off only stays in its bootloader for about 2 s unless a HID command
   arrives (entering it through the button sequence has no such timeout). The app sends `GetVersion(Bootloader)`
-  and `GetVersion(App)` from the `Prop` constructor, right after `hid_open`, on the first 10 Hz poll that
+  and `GetVersion(App)` from the `Prop` constructor (`PropSession::identify`), right after `hid_open`, on the first 10 Hz poll that
   sees the device, which keeps it there.
 
 Discovery is a 10 Hz `hid_enumerate` poll; devices are tracked by USB serial number.

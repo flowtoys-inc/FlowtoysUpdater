@@ -72,6 +72,7 @@ target_sources(FlowtoysUpdater PRIVATE
     Source/AppUpdater.cpp
     Source/FirmwareManager.cpp
     Source/Prop.cpp
+    Source/PropSession.cpp
     Source/PropManager.cpp
     Source/Screen.cpp
     Source/ScreenManager.cpp
