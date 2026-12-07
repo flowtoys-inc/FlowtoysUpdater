@@ -16,6 +16,20 @@ FlowtoysUpdater is a small JUCE GUI app (~3.7k lines of application code). It is
 
 Each screen's real work is triggered from its `reset()` (called on entry). In Debug builds, Cmd+N skips to the next screen for UI testing without hardware.
 
+## Headless mode
+
+Given any `--` option, `Main.cpp` runs the command line instead of the wizard: no window, no singletons, no
+network, and the process exits with the command's code. `Source/Cli.{h,cpp}` parses the arguments and runs
+`--list` / `--flash` on already-opened `PropTransport`s, so it depends on `juce_core` only and is unit-tested
+against `Tests/FakeBootloader.h` (`Tests/CliTests.cpp`). `Source/CliHid.cpp` finds and opens the real props
+over hidapi and prints to stdout. On Windows the app is a GUI-subsystem exe; `Source/WinConsole.cpp`
+attaches it to the calling console when stdout isn't already redirected.
+
+`--flash` keeps the wizard's safety rules: only props of the image's `usb_pid`, Vision/Club props must share
+a hardware revision, a revision mismatch is refused unless `--force` (the wizard's "Are you SURE?" override),
+and Capsule revisions C and D accept each other's firmware. It flashes all matching props in parallel, one
+thread each, like the wizard.
+
 ## The singletons
 
 - **`PropManager`** — device discovery and flashing. Polls `hid_enumerate(0xF107, <selected type's PID>)` at 10 Hz on a message-thread timer. Only talks to props whose USB product string contains "bootloader"; a Vision/Club found in app mode is automatically sent an `AppReset` command to reboot into its bootloader (Capsules must be reset by hand — the connect screen shows how). Each connected prop is a `Prop`, a `juce::Thread` that runs one `PropSession` — so a hub of props flashes in parallel. `PropSession` holds the bootloader protocol and the flash state machine and talks to the prop only through `PropTransport` (`write` a 64-byte report, `read` with a timeout); `HidTransport` implements that over hidapi, and the unit tests implement it with a simulated bootloader (`Tests/FakeBootloader.h`). See [HID-PROTOCOL.md](HID-PROTOCOL.md).
