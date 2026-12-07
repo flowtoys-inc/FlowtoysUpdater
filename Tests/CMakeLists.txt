@@ -13,7 +13,8 @@ target_sources(FlowtoysUpdaterTests PRIVATE
     FirmwareImageTests.cpp
     PropConstantsTests.cpp
     FlashOutcomeTests.cpp
-    FirmwareCatalogTests.cpp)
+    FirmwareCatalogTests.cpp
+    FirmwareFileTests.cpp)
 
 target_include_directories(FlowtoysUpdaterTests PRIVATE ${CMAKE_SOURCE_DIR}/Source)
 

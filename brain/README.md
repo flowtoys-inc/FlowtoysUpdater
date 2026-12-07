@@ -32,7 +32,7 @@ also updates itself.
 | Change device discovery or the auto-reset into bootloader | [HID-PROTOCOL](HID-PROTOCOL.md#device-identification) | `Source/PropManager.cpp`, `Source/PropConstants.h:28` (`productIds`, `flowtoysVID`) |
 | Touch the flash state machine | [HID-PROTOCOL](HID-PROTOCOL.md#flash-sequence-per-prop-one-thread-each) | `Source/Prop.cpp` (erase sizes at `:326`), `Source/Prop.h`, `Source/FlashOutcome.h` (post-flash read-back verdict and end-screen text), `Tests/FlashOutcomeTests.cpp` |
 | Change hardware-revision compatibility rules | [HID-PROTOCOL](HID-PROTOCOL.md#hardware-revisions), [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/VersionUtils.h`, `Tests/FirmwareImageTests.cpp` |
-| Parse `.fwimg` / change firmware download or cache | [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/FirmwareManager.cpp`, `Source/FirmwareManager.h:82` (`remoteHost`) |
+| Parse `.fwimg` / change firmware download or cache | [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/FirmwareFile.h` (load + cache-only delete), `Source/FirmwareManager.cpp`, `Source/FirmwareManager.h:82` (`remoteHost`) |
 | Change the self-updater | [RELEASING](RELEASING.md#updatejson-schema-what-the-client-actually-reads) | `Source/AppUpdater.cpp`, `Source/Main.cpp:41` (`update.json` URL) |
 | Fix cross-thread UI updates | [ARCHITECTURE](ARCHITECTURE.md#threads-and-events) | `Source/QueuedNotifier.h` |
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |
