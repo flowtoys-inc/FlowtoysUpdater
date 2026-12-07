@@ -44,16 +44,10 @@ juce_add_gui_app(FlowtoysUpdater
     BUNDLE_ID com.benkuper.flowtoysupdater
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
     ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
-    # update.json and the self-update downloads are plain HTTP; ATS must
-    # allow them until they move to HTTPS (issue #12). Firmware is HTTPS.
+    # Every endpoint is HTTPS (issue #12), so App Transport Security stays on.
     PLIST_TO_MERGE [[
         <plist version="1.0">
         <dict>
-            <key>NSAppTransportSecurity</key>
-            <dict>
-                <key>NSAllowsArbitraryLoads</key>
-                <true/>
-            </dict>
             <key>NSHighResolutionCapable</key>
             <true/>
         </dict>

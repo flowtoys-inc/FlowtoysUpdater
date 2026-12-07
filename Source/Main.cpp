@@ -38,7 +38,7 @@ public:
 
 		mainWindow.reset(new MainWindow(getApplicationName()));
 
-		AppUpdater::getInstance()->setURLs(URL("http://flow-toys.com/fusion/update.json"), "http://flow-toys.com/fusion/app/", ProjectInfo::projectName);
+		AppUpdater::getInstance()->setURLs(URL(UpdateManifest::updateJsonUrl), UpdateManifest::downloadBaseUrl, ProjectInfo::projectName);
 		AppUpdater::getInstance()->checkForUpdates();
 	}
 
