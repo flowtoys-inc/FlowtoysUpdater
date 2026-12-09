@@ -3,8 +3,9 @@
 
     PropSession.cpp
 
-    Moved out of Prop.cpp unchanged in behavior: the bytes on the wire, the
-    poll timings and the error rules are the ones Prop::run() always had.
+    Moved out of Prop.cpp. The bytes on the wire are the ones Prop::run()
+    always sent; the host-side rules around them (when Data may be sent,
+    draining stale replies, bounded waits) are in brain/HID-PROTOCOL.md.
 
   ==============================================================================
 */
@@ -82,6 +83,11 @@ void PropSession::sendData(const char* data, int length)
 
 bool PropSession::sendGetStatus()
 {
+	//A reply that came in after an earlier read timed out is still queued
+	//and would be read as this request's answer, one request behind: the
+	//ack would then lag the prop's real cursor for the rest of the flash.
+	discardPendingInput();
+
 	MemoryOutputStream s;
 	s.writeInt(Command::GetStatus);
 	sendPacket(s);
@@ -320,6 +326,7 @@ void PropSession::runFlash(Hooks& hooks)
 	DBG("Flashing...");
 
 	int currentPacket = 0;
+	int pollsWithoutProgramDone = 0; //answered polls with every byte acknowledged
 
 	while (!hooks.shouldExit())
 	{
@@ -347,6 +354,19 @@ void PropSession::runFlash(Hooks& hooks)
 		{
 			//Out of the loop
 			break;
+		}
+		else if (answered && deviceAckStatus >= totalBytesToSend)
+		{
+			//Every byte is acknowledged but ProgramDone has not come. Answered
+			//polls reset the disconnect count, so without this bound a prop
+			//that never reports it would be polled forever.
+			if (++pollsWithoutProgramDone >= maxConsecutiveMisses)
+			{
+				DBG("ERROR ! Every byte acknowledged, but no ProgramDone");
+				fail(hooks);
+				return;
+			}
+			hooks.sleepMs(programDoneWaitMs);
 		}
 
 		if (currentPacket % 10 == 0)

@@ -113,7 +113,7 @@ TEST_CASE("every report is 64 bytes, zero-padded, read with a 1s timeout")
 	for (size_t i = 0; i < PACKET_SIZE; i++)
 		CHECK(first[i] == 0);
 
-	//Only the read-back's stale-report drain polls without waiting.
+	//Only the stale-report drains poll without waiting.
 	for (int t : rig.fake.readTimeouts)
 		CHECK((t == PropSession::readTimeoutMs || t == 0));
 }
@@ -304,6 +304,49 @@ TEST_CASE("a lost status reply never makes the host resend data from a stale off
 	CHECK(rig.hooks.finished == std::vector<bool>{true});
 	CHECK(rig.flashMatchesImage());
 	CHECK(rig.fake.dataPackets == (int)rig.image.getSize() / DATA_PACKET_MAX_LENGTH);
+}
+
+TEST_CASE("a status reply that arrives late is drained, not read as the next request's reply")
+{
+	// The reply to the poll after the 3rd Data packet lands only after its
+	// read timed out. Read as the next poll's reply, every later ack is one
+	// request behind: Data is built from an offset the prop has already
+	// passed and written one packet further on.
+	Faults f;
+	f.lateStatusReplyAfterDataPackets = 3;
+	Rig rig(f);
+	rig.flash();
+
+	CHECK(rig.hooks.finished == std::vector<bool>{true});
+	CHECK(rig.flashMatchesImage());
+	CHECK(rig.fake.dataPackets == (int)rig.image.getSize() / DATA_PACKET_MAX_LENGTH);
+}
+
+TEST_CASE("every GetStatus is preceded by a drain of queued reports")
+{
+	Rig rig;
+	rig.flash();
+
+	//Each GetStatus write is matched by one non-blocking read before it.
+	const int polls = rig.fake.countCommand(PropSession::GetStatus);
+	CHECK(std::count(rig.fake.readTimeouts.begin(), rig.fake.readTimeouts.end(), 0) >= polls);
+}
+
+TEST_CASE("a prop that acknowledges every byte but never reports ProgramDone fails, not hangs")
+{
+	Faults f;
+	f.neverProgramDone = true;
+	Rig rig(f);
+	rig.flash();
+
+	CHECK(rig.hooks.finished == std::vector<bool>{false});
+	CHECK(rig.fake.appResets.empty());
+	CHECK(rig.fake.countCommand(PropSession::GetVersion) == 2); //identify only: no read-back
+	CHECK(rig.hooks.polls < 1000);
+
+	//It waits between those polls instead of spinning.
+	CHECK(std::count(rig.hooks.sleeps.begin(), rig.hooks.sleeps.end(), PropSession::programDoneWaitMs) ==
+		  PropSession::maxConsecutiveMisses - 1);
 }
 
 TEST_CASE("misses before flashing starts are not counted towards a disconnect")

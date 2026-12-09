@@ -59,13 +59,22 @@ struct FakeBootloaderFaults
 	std::optional<uint16_t> versionAfterFlash;
 	// After ProgramDone, GetVersion(App) goes unanswered.
 	bool noAppVersionAfterFlash = false;
-	// When ProgramDone is reported, queue one extra late status reply,
-	// as if an earlier reply had arrived after its read timed out.
+	// After the first ProgramDone reply, queue one extra status reply, as
+	// if an earlier reply had arrived after its read timed out. Only the
+	// read-back's drain stands between it and GetVersion(App).
 	bool lateReplyAtProgramDone = false;
 	// Once this many Data packets were taken, lose the reply to the next
 	// GetStatus (once). The prop did take the packet before it, so its ack
 	// has moved on while the host still holds the previous one (#68).
 	std::optional<int> lostStatusReplyAfterDataPackets;
+	// Once this many Data packets were taken, the reply to the next
+	// GetStatus (once) arrives only after the host's read timed out. It
+	// then sits queued, and a host that does not drain before its next
+	// request reads it as that request's reply, one request behind.
+	std::optional<int> lateStatusReplyAfterDataPackets;
+	// Acknowledge every byte but never report ProgramDone: the status
+	// stays ProgramIdle with the ack at the image size.
+	bool neverProgramDone = false;
 };
 
 class FakeBootloader : public PropTransport
@@ -108,7 +117,16 @@ public:
 	std::optional<juce::MemoryBlock> read(int timeoutMs) override
 	{
 		readTimeouts.push_back(timeoutMs);
-		if (replies.empty()) return std::nullopt;
+		if (replies.empty())
+		{
+			//A held reply lands just after a waiting read gave up.
+			if (lateReply.has_value() && timeoutMs > 0)
+			{
+				replies.push_back(*lateReply);
+				lateReply.reset();
+			}
+			return std::nullopt;
+		}
 		juce::MemoryBlock r = replies.front();
 		replies.pop_front();
 		return r;
@@ -171,6 +189,9 @@ private:
 	int silencedSoFar = 0; // requests left unanswered so far
 	bool backOnBus = false;
 	bool lostStatusReply = false;
+	bool delayedStatusReply = false;
+	bool queuedLateReplyAtDone = false;
+	std::optional<juce::MemoryBlock> lateReply;
 	juce::String message;
 	std::deque<juce::MemoryBlock> replies;
 
@@ -253,7 +274,23 @@ private:
 			return;
 		}
 
+		if (faults.lateStatusReplyAfterDataPackets.has_value() && dataPackets >= *faults.lateStatusReplyAfterDataPackets &&
+			!delayedStatusReply)
+		{
+			delayedStatusReply = true;
+			queueStatus();
+			lateReply = replies.back();
+			replies.pop_back();
+			return;
+		}
+
 		queueStatus();
+
+		if (phase == Phase::Done && faults.lateReplyAtProgramDone && !queuedLateReplyAtDone)
+		{
+			queuedLateReplyAtDone = true;
+			queueStatus();
+		}
 	}
 
 	void onGetVersion(int subject)
@@ -302,7 +339,7 @@ private:
 
 	void onData(const juce::MemoryBlock& p)
 	{
-		if (phase != Phase::Programming || status != PropSession::ProgramIdle) return;
+		if (phase != Phase::Programming || status != PropSession::ProgramIdle || ack >= updateTotal) return;
 		dataPackets++;
 
 		if (faults.dropDataAtOffset == ack && !droppedData)
@@ -324,10 +361,10 @@ private:
 		if (ack >= updateTotal)
 		{
 			ack = updateTotal;
+			if (faults.neverProgramDone) return;
 			status = PropSession::ProgramDone;
 			phase = Phase::Done;
 			appFwRev = faults.versionAfterFlash.value_or(imageFwRev);
-			if (faults.lateReplyAtProgramDone) queueStatus();
 		}
 	}
 
