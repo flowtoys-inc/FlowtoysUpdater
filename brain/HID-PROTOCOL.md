@@ -38,7 +38,7 @@ All transfers are 64-byte HID output/input reports (`PACKET_SIZE = 64`). On writ
 
 ## Responses (device → host)
 
-Responses are read with `hid_read_timeout` (1 s) of 64 bytes, strictly lock-step (one response per request, no correlation IDs).
+Responses are read with `hid_read_timeout` (1 s) of 64 bytes, strictly lock-step (one response per request, no correlation IDs). Since nothing ties a reply to its request, a reply that arrives after its read timed out stays queued in hidapi and would be taken as the *next* request's reply. So before every `GetStatus`, and before the read-back's `GetVersion(App)`, the host drains whatever is already queued with non-blocking reads (`hid_read_timeout(…, 0)` until it returns nothing, at most 16 reports; `PropSession::discardPendingInput`).
 
 **`GetStatus` response**: `u8 cmd`, 3 pad bytes, `u32 ackStatus`, `u8 status`, C-string message.
 `ackStatus` doubles as the **byte offset the device has acknowledged** — it drives both erase progress and the write cursor during programming.
@@ -56,7 +56,7 @@ Status values: `NotSet 0`, `Idle 2`, `EraseBusy 3`, `ProgramIdle 4`, `ProgramBus
 1. `GetStatus`; if not `Idle`, send `Reset` and poll every 10 ms until `Idle`; aborts with a flash error if the device reports `Error`.
 2. `Update(totalBytesToSend, crc=0, vid, pid, hw_rev)`.
 3. **Erase phase**: poll `GetStatus` — `EraseBusy` → keep waiting; `Error` → abort; `ProgramIdle` → continue. Progress is estimated as `ackStatus / sizeToErase` with hardcoded erase sizes: **51200** bytes (Capsule), **113664** bytes (Vision/Club).
-4. **Program phase**: while status is `ProgramIdle` and `ackStatus < totalBytesToSend`, send a `Data` packet containing the 60 bytes at offset `ackStatus` — i.e. the device's acknowledged offset *is* the write cursor, giving implicit retry/resume within a session. A `Data` packet is only sent right after an *answered* `GetStatus`: after a missed reply the device may already have taken the last packet, and since `Data` carries no offset, bytes built from the stale ack would be written further on, undetected by the read-back (issue #68). `ProgramDone` → finished.
+4. **Program phase**: while status is `ProgramIdle` and `ackStatus < totalBytesToSend`, send a `Data` packet containing the 60 bytes at offset `ackStatus` — i.e. the device's acknowledged offset *is* the write cursor, giving implicit retry/resume within a session. A `Data` packet is only sent right after an *answered* `GetStatus`: after a missed reply the device may already have taken the last packet, and since `Data` carries no offset, bytes built from the stale ack would be written further on, undetected by the read-back (issue #68). The drain before each `GetStatus` (see *Responses*) keeps a late reply from shifting every later ack one request behind, which would corrupt the rest of the image the same way. `ProgramDone` → finished. Once every byte is acknowledged (`ackStatus ≥ totalBytesToSend`), the host polls for `ProgramDone` every 100 ms and fails the flash after 20 such answered polls without it (about 2 s), rather than polling forever.
 5. **Read-back**: drop any stale queued input reports, then send `GetVersion(App)`. In the bootloader this reads the version block from the app area of flash, so it reports the image just written. It is classified by `FlashOutcome::classifyReadBack` (`Source/FlashOutcome.h`):
    - `fw_rev` equals the image's meta `fw_rev` → **verified**.
    - a different `fw_rev` → **failed**: `FLASH_ERROR`, and no `AppReset`, so the prop stays in its bootloader to be flashed again.
@@ -77,4 +77,7 @@ These Capsule behaviors come from reading the firmware sources and from a field 
 ## Failure behavior
 
 - 20 consecutive empty reads (≈20 s of silence at the 1 s timeout) → the prop is marked errored and the UI asks the user to unplug/replug and retry.
+- A missed `GetStatus` reply never sends `Data`: the next poll has to be answered first.
+- Every byte acknowledged but no `ProgramDone` after 20 answered polls → flash error, no read-back and no `AppReset`, so the prop stays in its bootloader to be flashed again.
+- Not yet handled: a reply that arrives later than its 1 s timeout *and* after the next drain is still read one request behind. Drains make that window small, but they can't close it, because the protocol has no correlation IDs.
 - A prop that disappears mid-flash simply stops responding (enumeration is paused during flashing); it stays in bootloader mode and can be re-flashed — the bootloader itself is not overwritten.

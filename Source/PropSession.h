@@ -57,6 +57,10 @@ public:
 	// of total silence before it is declared gone (#10).
 	static constexpr int readTimeoutMs = 1000;
 	static constexpr int maxConsecutiveMisses = 20;
+	// Once every byte is acknowledged, the wait between polls for
+	// ProgramDone. The program phase gives up after maxConsecutiveMisses
+	// such answered polls without it, about 2s.
+	static constexpr int programDoneWaitMs = 100;
 
 	// Bytes the bootloader erases before programming, for erase progress.
 	static int eraseSizeFor(PropType t) { return t == CAPSULE ? 51200 : 113664; }
