@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.0](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.2.1...v1.3.0) (2026-12-10)
+
+
+### Features
+
+* add a headless CLI mode (--list, --flash) and a CI launch smoke test ([#67](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/67)) ([5764bc8](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/5764bc8abab888e57aa5d9ae817f9e24dd27a142))
+* **updater:** fetch self-updates over HTTPS and check their sha256 ([#64](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/64)) ([1458617](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/1458617e8e161a5dcbf08a2781dfeca2e6d85a27))
+
+
+### Bug Fixes
+
+* confirm Capsule flashes by reading back the app version ([#56](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/56)) ([00c8ebf](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/00c8ebf55f607dbfad2848ffbcc713bfda02e034))
+* download firmware over HTTPS from updater.flowtoys.com ([#58](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/58)) ([cb80fb8](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/cb80fb862e45a3503ae16f742eae20639119c8ae))
+* drain late status replies and stop waiting forever for ProgramDone ([#70](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/70)) ([5145f47](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/5145f4770ff87221aa821711893627ff1bb52fd3))
+* never send a Data packet built from a stale ack after a missed status reply ([#69](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/69)) ([61929e1](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/61929e1d1c87195964fac766b42912953ff5caa5))
+
+
+### Documentation
+
+* publish desktop releases to S3, not cPanel ([#60](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/60)) ([de5c339](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/de5c33926da20a4b11a255e893d2197002f8c596))
+* title Claude sessions by task state ([#59](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/59)) ([aeac899](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/aeac899dc9cfa6c273053ae7d07bd47cb520c54d))
+
 ## [1.2.1](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/1.2.0...v1.2.1) (2026-11-17)
 
 
