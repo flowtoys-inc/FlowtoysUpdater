@@ -14,10 +14,20 @@ Every prop exposes two USB personalities: **app mode** (normal operation) and **
 
 - A **Vision/Club** found in app mode is sent `AppReset(Bootloader)` to reboot it into the bootloader automatically.
 - A **Capsule** must be put into bootloader mode by hand (button sequence; the app links to instructions).
-  A Capsule plugged in while switched off only stays in its bootloader for about 2 s unless a HID command
-  arrives (entering it through the button sequence has no such timeout). The app sends `GetVersion(Bootloader)`
+  Its bootloader leaves after 2 s in either of these cases (read from the bootloader source):
+  - **USB isn't set up.** The computer hasn't configured the device within 2 s of the bootloader starting, or
+    USB has been suspended for 2 s since. This applies however the bootloader was entered, including the
+    button sequence.
+  - **No HID command arrives.** This applies only to a Capsule plugged in while switched off.
+
+  The app sends `GetVersion(Bootloader)`
   and `GetVersion(App)` from the `Prop` constructor (`PropSession::identify`), right after `hid_open`, on the first 10 Hz poll that
-  sees the device, which keeps it there.
+  sees the device, which meets the second condition.
+
+  **macOS can cause the first.** Mac laptops may ask *Allow accessory to connect?* for a new USB device, and
+  don't show it to any app until it is allowed. A Capsule leaves its bootloader before most people can click.
+  Seen with a Capsule 2.0 rev E on a MacBook (2026-12-12): the prompt vanished and the Capsule dropped off
+  USB; on the next try, once macOS let it connect, it stayed in its bootloader. The README has the steps for users.
 
 Discovery is a 10 Hz `hid_enumerate` poll; devices are tracked by USB serial number.
 

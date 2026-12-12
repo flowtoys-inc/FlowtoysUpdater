@@ -14,6 +14,14 @@ Runs on macOS (Apple Silicon and Intel), Windows (x64), and Linux.
 
 The macOS app is signed and notarized. The Windows installer isn't code signed, so SmartScreen may say *Windows protected your PC*: choose *More info → Run anyway*. Where users find the updater is in [brain/DISTRIBUTION.md](brain/DISTRIBUTION.md).
 
+### Mac doesn't find your Capsule
+
+Mac laptops can ask *Allow accessory to connect?* when you plug in a prop, and hide it from the updater until you allow it. A Capsule only waits 2 seconds, so the question can disappear before you click.
+
+1. In **System Settings → Privacy & Security → Allow accessories to connect**, choose **Automatically When Unlocked**. Note what it was set to.
+2. Keep the Mac unlocked and connect the Capsule again.
+3. When you've finished updating, change the setting back. While it's on, the unlocked Mac accepts any accessory without asking.
+
 ## Command line
 
 The same app runs without a window when given an option, for support, scripting and CI:
