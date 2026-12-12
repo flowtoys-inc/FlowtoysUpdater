@@ -26,10 +26,11 @@ Every part of the pipeline — the CMake project version, the git tag, the CI ar
    - signs/notarizes the macOS artifacts **only if signing secrets are configured** (below),
    - attaches all artifacts to the GitHub Release.
 5. **Smoke-test on hardware** — flash a real prop with the built app. CI cannot test the HID path.
-6. **Publish to flow-toys.com** (manual). `flow-toys.com/fusion/*` is served from an S3 bucket behind a CloudFront distribution (`www.flow-toys.com`; the bare `flow-toys.com` redirects there over plain HTTP). It needs AWS credentials that can write to the bucket's `fusion/` prefix and invalidate the distribution. In this order:
+6. **Publish to the `fusion/` prefix** (manual). It is one S3 bucket prefix behind two CloudFront names: `https://updater.flowtoys.com/fusion/`, which clients after 1.2.1 read, and `http://flow-toys.com/fusion/` (via `www.flow-toys.com`), which fielded 1.x installs read. Both serve the same objects, so one upload reaches everyone. It needs AWS credentials that can write to the bucket's `fusion/` prefix and invalidate the distribution. In this order:
    1. upload the four artifacts from the GitHub Release to `s3://<bucket>/fusion/app/`, keeping their names,
-   2. upload the new `update.json` (schema below) **last**, because existing installs poll it and nothing reaches users until it changes,
-   3. invalidate it, so installs see it within a minute rather than after the cache expires.
+   2. add a `files` entry for each of the four artifacts to `update.json` (schema below; `shasum -a 256` and `wc -c` give the values). Clients after 1.2.1 refuse an installer whose size or sha256 doesn't match its entry, **or that has no entry**: a missing entry blocks the update for them (they get the manual-download link),
+   3. upload the new `update.json` **last**, because existing installs poll it and nothing reaches users until it changes,
+   4. invalidate it, so installs see it within a minute rather than after the cache expires.
 
    ```sh
    v=x.y.z
@@ -41,10 +42,11 @@ Every part of the pipeline — the CMake project version, the git tag, the CI ar
    dist=$(aws cloudfront list-distributions --output text \
      --query "DistributionList.Items[?Aliases.Items && contains(Aliases.Items, 'www.flow-toys.com')].Id")
    aws cloudfront create-invalidation --distribution-id "$dist" --paths /fusion/update.json
-   curl -s http://flow-toys.com/fusion/update.json -L | grep '"version"'   # the new version
+   curl -s https://updater.flowtoys.com/fusion/update.json | grep '"version"'   # the new version
+   curl -s http://flow-toys.com/fusion/update.json -L | grep '"version"'      # same file, legacy URL
    ```
 
-   Edit `update.json` from the copy that's live (`curl -sL http://flow-toys.com/fusion/update.json`), not from an old local file. Never delete the old installers: the names are what older `update.json` copies point at.
+   Edit `update.json` from the copy that's live (`curl -s https://updater.flowtoys.com/fusion/update.json`), not from an old local file. Never delete the old installers: the names are what older `update.json` copies point at.
 7. **Update the user-facing download links** if they name a version: the Freshdesk help articles listed in [DISTRIBUTION.md](DISTRIBUTION.md). Edit them in place, because the app links to them by URL.
 
 ## update.json schema (what the client actually reads)
@@ -61,11 +63,20 @@ Every part of the pipeline — the CMake project version, the git tag, the CI ar
   // FlowtoysUpdater-<os>-<version>.<osInstaller> and runs it as an installer.
   // Otherwise it downloads ...<osExtension> (default "zip") and replaces itself.
   "osxInstaller": "pkg", "winInstaller": "exe", "linuxInstaller": "",
-  "osxExtension": "zip", "winExtension": "zip", "linuxExtension": "zip"
+  "osxExtension": "zip", "winExtension": "zip", "linuxExtension": "zip",
+  // Read by clients after 1.2.1 (Source/UpdateManifest.h); older ones ignore it.
+  // One entry per artifact of the latest version, keyed by exact file name.
+  // The downloaded file must have this size in bytes and this sha256 (lowercase hex).
+  "files": {
+    "FlowtoysUpdater-osx-1.3.0.pkg": { "size": 12345678, "sha256": "…" },
+    "FlowtoysUpdater-osx-1.3.0.zip": { "size": 12345678, "sha256": "…" },
+    "FlowtoysUpdater-win-x64-1.3.0.exe": { "size": 12345678, "sha256": "…" },
+    "FlowtoysUpdater-linux-1.3.0.zip": { "size": 12345678, "sha256": "…" }
+  }
 }
 ```
 
-Keys are read in `AppUpdater::run()`. All traffic is plain HTTP today (see issue #12 for the HTTPS/signing plan) — keep the HTTP endpoint alive for fielded clients even after any HTTPS migration.
+Keys are read in `AppUpdater::run()`; the `files` check runs in `AppUpdater::finished()` before anything is installed. Clients after 1.2.1 fetch `update.json` and installers over HTTPS (`Source/UpdateManifest.h`). 1.2.1 and older fetch the same files over plain HTTP from `flow-toys.com/fusion/` and check only that a download is at least 1 MB. Keep that HTTP path serving: it is compiled into every fielded install.
 
 ## macOS signing & notarization
 

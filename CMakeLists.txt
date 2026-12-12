@@ -44,16 +44,10 @@ juce_add_gui_app(FlowtoysUpdater
     BUNDLE_ID com.benkuper.flowtoysupdater
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
     ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
-    # update.json and the self-update downloads are plain HTTP; ATS must
-    # allow them until they move to HTTPS (issue #12). Firmware is HTTPS.
+    # Every endpoint is HTTPS (issue #12), so App Transport Security stays on.
     PLIST_TO_MERGE [[
         <plist version="1.0">
         <dict>
-            <key>NSAppTransportSecurity</key>
-            <dict>
-                <key>NSAllowsArbitraryLoads</key>
-                <true/>
-            </dict>
             <key>NSHighResolutionCapable</key>
             <true/>
         </dict>
@@ -72,6 +66,9 @@ target_sources(FlowtoysUpdater PRIVATE
     Source/AppUpdater.cpp
     Source/FirmwareManager.cpp
     Source/Prop.cpp
+    Source/PropSession.cpp
+    Source/Cli.cpp
+    Source/CliHid.cpp
     Source/PropManager.cpp
     Source/Screen.cpp
     Source/ScreenManager.cpp
@@ -80,6 +77,11 @@ target_sources(FlowtoysUpdater PRIVATE
     Source/FirmwareChooserScreen.cpp
     Source/UploadScreen.cpp
     Source/EndScreen.cpp)
+
+# The headless CLI's console hookup; WinConsole.cpp explains why.
+if(WIN32)
+    target_sources(FlowtoysUpdater PRIVATE Source/WinConsole.cpp)
+endif()
 
 # Keeps the existing `#include "hidapi.h"` working unchanged.
 target_include_directories(FlowtoysUpdater PRIVATE ThirdParty/hidapi/hidapi)

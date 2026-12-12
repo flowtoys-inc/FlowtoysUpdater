@@ -12,6 +12,7 @@
 
 #include "JuceHeader.h"
 #include "QueuedNotifier.h"
+#include "UpdateManifest.h"
 
 class AppUpdateEvent
 {
@@ -102,6 +103,7 @@ public:
 	File targetFile;
 	bool isInstaller;
 	String fileExtension;
+	UpdateManifest::Expected expectedDownload; //from update.json, checked before installing
 
 	std::unique_ptr<UpdateDialogWindow> updateWindow;
 

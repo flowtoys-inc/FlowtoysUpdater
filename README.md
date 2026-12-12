@@ -13,6 +13,18 @@ Runs on macOS (Apple Silicon and Intel), Windows (x64), and Linux.
 
 The macOS app is signed and notarized. The Windows installer isn't code signed, so SmartScreen may say *Windows protected your PC*: choose *More info → Run anyway*. Where users find the updater is in [brain/DISTRIBUTION.md](brain/DISTRIBUTION.md).
 
+## Command line
+
+The same app runs without a window when given an option, for support, scripting and CI:
+
+```bash
+FlowtoysUpdater --version                 # print the version
+FlowtoysUpdater --list                    # list connected props, with hardware and firmware revisions
+FlowtoysUpdater --flash firmware.fwimg    # flash every connected prop of the image's type
+```
+
+On macOS the executable is `FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater`. `--flash` only flashes props in their bootloader (a Vision in normal mode is rebooted into it, as in the app). It refuses a firmware made for a different hardware revision unless you add `--force`. Exit codes: 0 ok, 1 a flash failed, 2 bad arguments or image, 3 refused. `--help` lists everything.
+
 ## Building from source
 
 ```bash
@@ -43,7 +55,7 @@ Pull requests are welcome. The flowtoys-inc rules for every repo are in [CONTRIB
 - Before pushing, format the code and build with warnings as errors:
 
   ```bash
-  uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp
+  uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp Tests/*.h
   cmake -B build -DCMAKE_BUILD_TYPE=Release -DFLOWTOYS_WARNINGS_AS_ERRORS=ON
   cmake --build build --parallel && ctest --test-dir build --output-on-failure
   ```

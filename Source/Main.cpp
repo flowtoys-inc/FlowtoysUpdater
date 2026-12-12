@@ -14,6 +14,7 @@
 #include "PropManager.h"
 #include "FirmwareManager.h"
 #include "AppUpdater.h"
+#include "CliHid.h"
 
 //==============================================================================
 class FlowtoysUpdaterApplication : public JUCEApplication
@@ -29,6 +30,16 @@ public:
 	//==============================================================================
 	void initialise(const String& /*commandLine*/) override
 	{
+		// Headless mode (--version, --list, --flash): no window, no
+		// singletons, no network; exit with the command's code.
+		Cli::Options cli = Cli::parse(getCommandLineParameterArray());
+		if (cli.command != Cli::Command::None)
+		{
+			setApplicationReturnValue(CliHid::run(cli, getApplicationName(), getApplicationVersion()));
+			quit();
+			return;
+		}
+
 		// This method is where you should put your application's initialisation code..
 
 		PropManager::getInstance();     //init PropManager
@@ -38,7 +49,7 @@ public:
 
 		mainWindow.reset(new MainWindow(getApplicationName()));
 
-		AppUpdater::getInstance()->setURLs(URL("http://flow-toys.com/fusion/update.json"), "http://flow-toys.com/fusion/app/", ProjectInfo::projectName);
+		AppUpdater::getInstance()->setURLs(URL(UpdateManifest::updateJsonUrl), UpdateManifest::downloadBaseUrl, ProjectInfo::projectName);
 		AppUpdater::getInstance()->checkForUpdates();
 	}
 

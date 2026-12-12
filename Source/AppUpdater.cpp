@@ -187,6 +187,7 @@ If the auto-update fails, you can always download and replace it manually.";
 				fileExtension = isInstaller ? installerExtension : data.getProperty(osToCheck + "Extension", "zip").toString();
 
 				downloadingFileName = getDownloadFileName(version, fileExtension);
+				expectedDownload = UpdateManifest::expectedFor(data, downloadingFileName);
 
 				queuedNotifier.addMessage(new AppUpdateEvent(AppUpdateEvent::UPDATE_AVAILABLE, title, msg, changelogString));
 			}
@@ -226,9 +227,11 @@ void AppUpdater::finished([[maybe_unused]] URL::DownloadTask *task, bool success
 		return;
 	}
 
-	if (f.getSize() < 1000000) //if file is less than 1Mo, got a problem
+	//The download is run or unzipped over the app, so it must match update.json
+	if (!UpdateManifest::shouldInstall(expectedDownload, f.getSize(), SHA256(f).toHexString()))
 	{
-		DBG("Wrong file size, try downloading it directly from the website");
+		DBG("Download doesn't match update.json, try downloading it directly from the website");
+		f.deleteFile();
 		queuedNotifier.addMessage(new AppUpdateEvent(AppUpdateEvent::DOWNLOAD_ERROR));
 		return;
 	}

@@ -78,6 +78,16 @@ ctest --test-dir build --output-on-failure
 
 Pass `-DFLOWTOYS_BUILD_TESTS=OFF` at configure time to skip the test target entirely.
 
+### Launch smoke test
+
+CI also launches the built app on every platform (`Launch smoke test` in `build.yml`): `--version` must
+print `FlowtoysUpdater <project version>` and `--list` must exit 0. Linux runs it under `xvfb-run`. To run
+it locally on macOS:
+
+```bash
+build/FlowtoysUpdater_artefacts/Release/FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater --version
+```
+
 ## Warnings and formatting
 
 `-Wall -Wextra` (`/W4` on MSVC) are always on for the app and the tests. CI also passes `-DFLOWTOYS_WARNINGS_AS_ERRORS=ON`, which adds `-Werror` (`/WX`); use it locally before pushing:
@@ -91,7 +101,7 @@ It is off by default so a newer compiler's new warnings never break a user's bui
 Code is formatted with clang-format, using the committed `.clang-format` (tabs, Allman braces) at the version CI pins:
 
 ```bash
-uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp    # or: pipx run clang-format==23.1.3 ...
+uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp Tests/*.h    # or: pipx run clang-format==23.1.3 ...
 ```
 
 CI fails the `clang-format` job if a file would change.
