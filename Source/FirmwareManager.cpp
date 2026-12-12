@@ -72,22 +72,10 @@ void FirmwareManager::loadFirmwares()
 
 std::shared_ptr<Firmware> FirmwareManager::getFirmwareForFile(File f)
 {
-	if (f.getSize() == 0)
-	{
-		DBG("Wrong file size, removing file");
-		f.deleteFile();
-		return nullptr;
-	}
-
-	FileInputStream fis(f);
-	std::unique_ptr<FirmwareImage> img = fis.openedOk() ? FirmwareImage::parse(fis, DATA_PACKET_MAX_LENGTH) : nullptr;
-
-	if (img == nullptr)
-	{
-		DBG("INVALID FILE, DELETING");
-		f.deleteFile();
-		return nullptr;
-	}
+	//Deletes an invalid file only if it is in firmwareFolder (#46): a file the
+	//user picked via "Choose local file" is rejected but left in place.
+	std::unique_ptr<FirmwareImage> img = FirmwareFile::load(f, DATA_PACKET_MAX_LENGTH, firmwareFolder);
+	if (img == nullptr) return nullptr;
 
 	std::shared_ptr<Firmware> fw = std::make_shared<Firmware>(img->data, img->totalBytesToSend, img->meta, f.getFileNameWithoutExtension(), img->versionString, img->version, img->hwRev, img->pid, img->vid, img->fwRev);
 

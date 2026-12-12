@@ -13,6 +13,7 @@
 #include "PropConstants.h"
 #include "QueuedNotifier.h"
 #include "FirmwareImage.h"
+#include "FirmwareFile.h"
 #include "FirmwareCatalog.h"
 #include "VersionUtils.h"
 
