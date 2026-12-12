@@ -9,6 +9,7 @@ Runs on macOS (Apple Silicon and Intel), Windows (x64), and Linux.
 ## Download
 
 - Latest builds: [GitHub Releases](https://github.com/flowtoys-inc/FlowtoysUpdater/releases/latest). Take the `.pkg` for macOS or the `.exe` for Windows.
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md). It starts at 1.2.1; for older versions see [all releases](https://github.com/flowtoys-inc/FlowtoysUpdater/releases).
 - User instructions: [flowtoys product support](https://flowtoys.com/pages/product-support) → flowOS firmware update
 
 The macOS app is signed and notarized. The Windows installer isn't code signed, so SmartScreen may say *Windows protected your PC*: choose *More info → Run anyway*. Where users find the updater is in [brain/DISTRIBUTION.md](brain/DISTRIBUTION.md).
@@ -61,6 +62,10 @@ Pull requests are welcome. The flowtoys-inc rules for every repo are in [CONTRIB
   ```
 
 - Anything touching USB/HID or flashing needs testing on a real prop. Say in the PR what you flashed.
+
+## Versions and releases
+
+Versions follow [semantic versioning](https://semver.org), and each release is tagged `vX.Y.Z`. [release-please](https://github.com/googleapis/release-please) writes the version, the changelog and the tag from PR titles, so don't edit or create those by hand. The full checklist, including the hardware test and publishing to the in-app updater, is in [brain/RELEASING.md](brain/RELEASING.md).
 
 ## License
 
