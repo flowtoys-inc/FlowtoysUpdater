@@ -138,7 +138,7 @@ jobs:
       # Caches are saved only from master and restored everywhere, so PRs
       # start warm without filling the 10 GB repo cache with per-PR copies.
       - name: Compiler cache
-        uses: hendrikmuhs/ccache-action@dbeefd73e8e2ffc1bbc412570072735eb4db3607 # v1.2.25
+        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
           key: ${{ matrix.name }}
           variant: ${{ matrix.compiler_cache || 'ccache' }}
