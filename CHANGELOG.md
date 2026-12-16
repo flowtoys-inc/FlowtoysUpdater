@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.3.0...v1.4.0) (2026-12-16)
+
+
+### Features
+
+* new capsule and vision connect page text ([#74](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/74)) ([0ffd651](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/0ffd65195752508cd0731f4713b7c1f651287bf6))
+
+
+### Documentation
+
+* correct when a Capsule leaves its bootloader ([#73](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/73)) ([afcee51](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/afcee51dfb0204dcb40bf6f4ea11cd6397b3c62c))
+* link the changelog and explain versions in the README ([#71](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/71)) ([82f8663](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/82f8663e6b6d56a5b8c354bb8b37b94953785b79))
+
 ## [1.3.0](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.2.1...v1.3.0) (2026-12-12)
 
 
