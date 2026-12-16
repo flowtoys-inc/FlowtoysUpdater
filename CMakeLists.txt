@@ -74,6 +74,7 @@ target_sources(FlowtoysUpdater PRIVATE
     Source/ScreenManager.cpp
     Source/PropChooserScreen.cpp
     Source/PropConnectScreen.cpp
+    Source/LinkText.cpp
     Source/FirmwareChooserScreen.cpp
     Source/UploadScreen.cpp
     Source/EndScreen.cpp)

@@ -12,6 +12,7 @@ target_sources(FlowtoysUpdaterTests PRIVATE
     VersionUtilsTests.cpp
     FirmwareImageTests.cpp
     PropConstantsTests.cpp
+    ConnectPageTextTests.cpp
     FlashOutcomeTests.cpp
     PropSessionTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/PropSession.cpp
