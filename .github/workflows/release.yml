@@ -101,11 +101,12 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
-
+      # The build, sign, package, notarize and verify steps live in
+      # scripts/macos-release.sh, which scripts/release-mac.sh (the local
+      # fallback for when no Mac runner is free) runs too, so the two
+      # produce the same files the same way.
       - name: Build
-        run: cmake --build build --parallel
+        run: scripts/macos-release.sh build build
 
       - name: Import signing certificate
         if: env.HAVE_SIGNING == 'true'
@@ -147,31 +148,10 @@ jobs:
 
       - name: Sign app
         if: env.HAVE_SIGNING == 'true'
-        run: codesign --force --deep --options runtime --timestamp --sign "Developer ID Application" "$APP"
+        run: scripts/macos-release.sh sign "$APP"
 
       - name: Package zip and pkg
-        run: |
-          V="$VERSION"
-          if [ "$HAVE_SIGNING" != "true" ]; then
-            # No Developer ID: seal the bundle with an ad-hoc signature, or
-            # quarantined downloads get killed at launch on newer macOS (#24).
-            codesign --force --deep --sign - "$APP"
-          fi
-          codesign --verify --deep --strict "$APP"
-          ditto -c -k --keepParent "$APP" "FlowtoysUpdater-osx-$V.zip"
-          # Same postinstall auto-launch behavior as the old Packages.app pkg.
-          mkdir -p pkg-scripts
-          cp launchApp.sh pkg-scripts/postinstall
-          chmod +x pkg-scripts/postinstall
-          SIGN_ARGS=()
-          if [ "$HAVE_INSTALLER_SIGNING" = "true" ]; then SIGN_ARGS=(--sign "Developer ID Installer" --timestamp); fi
-          pkgbuild --component "$APP" \
-                   --install-location /Applications \
-                   --identifier com.benkuper.flowtoysupdater \
-                   --version "$V" \
-                   --scripts pkg-scripts \
-                   "${SIGN_ARGS[@]}" \
-                   "FlowtoysUpdater-osx-$V.pkg"
+        run: scripts/macos-release.sh package "$APP" "$VERSION" .
 
       - name: Notarize and staple
         # Apple rejects anything not signed with a Developer ID, so there is
@@ -181,43 +161,11 @@ jobs:
           NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
           NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
           NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
-        run: |
-          V="$VERSION"
-          AUTH=(--apple-id "$NOTARY_APPLE_ID" --password "$NOTARY_PASSWORD" --team-id "$NOTARY_TEAM_ID")
-          # notarytool can exit 0 on a rejected submission; check the status
-          # and print Apple's log so a rejection is debuggable from CI.
-          notarize() {
-            local out id status
-            out=$(xcrun notarytool submit "$1" "${AUTH[@]}" --wait --output-format json)
-            echo "$out"
-            id=$(echo "$out" | plutil -extract id raw -)
-            status=$(echo "$out" | plutil -extract status raw -)
-            if [ "$status" != "Accepted" ]; then
-              xcrun notarytool log "$id" "${AUTH[@]}"
-              echo "::error::Notarization of $1 finished as '$status'."
-              return 1
-            fi
-          }
-          notarize "FlowtoysUpdater-osx-$V.zip"
-          xcrun stapler staple "$APP"
-          rm "FlowtoysUpdater-osx-$V.zip"
-          ditto -c -k --keepParent "$APP" "FlowtoysUpdater-osx-$V.zip"
-          if [ "$HAVE_INSTALLER_SIGNING" = "true" ]; then
-            notarize "FlowtoysUpdater-osx-$V.pkg"
-            xcrun stapler staple "FlowtoysUpdater-osx-$V.pkg"
-          fi
+        run: scripts/macos-release.sh notarize "$APP" "$VERSION" .
 
       - name: Verify signatures
         if: env.HAVE_SIGNING == 'true'
-        run: |
-          V="$VERSION"
-          codesign --verify --deep --strict --verbose=2 "$APP"
-          codesign -dv "$APP" 2>&1 | grep -E '^(Authority|TeamIdentifier|Timestamp|Runtime)'
-          if [ "$HAVE_NOTARIZATION" = "true" ]; then xcrun stapler validate "$APP"; fi
-          if [ "$HAVE_INSTALLER_SIGNING" = "true" ]; then
-            pkgutil --check-signature "FlowtoysUpdater-osx-$V.pkg"
-            if [ "$HAVE_NOTARIZATION" = "true" ]; then xcrun stapler validate "FlowtoysUpdater-osx-$V.pkg"; fi
-          fi
+        run: scripts/macos-release.sh verify "$APP" "$VERSION" .
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

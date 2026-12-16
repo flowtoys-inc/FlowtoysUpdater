@@ -35,3 +35,10 @@ list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
 include(CTest)
 include(Catch)
 catch_discover_tests(FlowtoysUpdaterTests)
+
+# The release scripts' checks (scripts/release-mac.sh, scripts/macos-release.sh),
+# run against stubbed tools. Bash only, so not on Windows.
+if(NOT WIN32)
+    add_test(NAME release_mac_scripts
+             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/release_mac_tests.sh)
+endif()
