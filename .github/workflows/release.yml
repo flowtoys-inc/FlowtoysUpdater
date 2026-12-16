@@ -14,6 +14,11 @@
 # on normal download. Publishing to flow-toys.com (the installers and
 # update.json, on S3) remains a manual step (brain/RELEASING.md).
 #
+# The macOS build, signing, packaging, notarization and checks are in
+# scripts/macos-release.sh, shared with scripts/release-mac.sh, which does
+# this job from a Mac when no GitHub Mac runner is free
+# (brain/RELEASING-MAC-LOCALLY.md).
+#
 # Tags pushed by hand don't trigger anything: release-please owns versions
 # and tags (brain/RELEASING.md).
 #

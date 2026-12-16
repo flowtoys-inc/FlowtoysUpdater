@@ -25,6 +25,8 @@ Every part of the pipeline — the CMake project version, the git tag, the CI ar
    - packages `FlowtoysUpdater-osx-x.y.z.zip`, `FlowtoysUpdater-osx-x.y.z.pkg` (pkgbuild, installs to `/Applications`, auto-launches after install), `FlowtoysUpdater-win-x64-x.y.z.exe` (Inno Setup), `FlowtoysUpdater-linux-x.y.z.zip`,
    - signs/notarizes the macOS artifacts **only if signing secrets are configured** (below),
    - attaches all artifacts to the GitHub Release.
+
+   If the macOS job never gets a runner, the release ends up with no files (1.4.0 did). Build and attach the macOS files from a Mac with `scripts/release-mac.sh <version>`; it also attaches the Windows and Linux files from the release run. See [RELEASING-MAC-LOCALLY.md](RELEASING-MAC-LOCALLY.md).
 5. **Smoke-test on hardware** — flash a real prop with the built app. CI cannot test the HID path.
 6. **Publish to the `fusion/` prefix** (manual). It is one S3 bucket prefix behind two CloudFront names: `https://updater.flowtoys.com/fusion/`, which clients after 1.2.1 read, and `http://flow-toys.com/fusion/` (via `www.flow-toys.com`), which fielded 1.x installs read. Both serve the same objects, so one upload reaches everyone. It needs AWS credentials that can write to the bucket's `fusion/` prefix and invalidate the distribution. In this order:
    1. upload the four artifacts from the GitHub Release to `s3://<bucket>/fusion/app/`, keeping their names,
@@ -114,6 +116,8 @@ So a maintainer who isn't the Account Holder does this, keeping the private key 
    base64 -i certs.p12 | gh secret set MACOS_CERTIFICATE -R flowtoys-inc/FlowtoysUpdater
    for s in MACOS_CERTIFICATE_PASSWORD NOTARY_APPLE_ID NOTARY_PASSWORD NOTARY_TEAM_ID; do gh secret set "$s" -R flowtoys-inc/FlowtoysUpdater; done
    ```
+
+The signing, packaging and notarization commands are in `scripts/macos-release.sh`, which both the workflow and the local fallback ([RELEASING-MAC-LOCALLY.md](RELEASING-MAC-LOCALLY.md)) run.
 
 Before trusting the notary secrets in CI, check them locally: `xcrun notarytool store-credentials flowtoys --apple-id <you> --team-id YLHB8LP34S`, then `xcrun notarytool history --keychain-profile flowtoys` should succeed.
 
