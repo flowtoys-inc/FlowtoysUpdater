@@ -12,6 +12,7 @@
 
 #include "Screen.h"
 #include "PropManager.h"
+#include "LinkText.h"
 
 class PropConnectScreen : public AppScreen,
 						  public PropManager::AsyncListener,
@@ -22,8 +23,8 @@ public:
 	~PropConnectScreen();
 
 	TextButton flashBT;
-	Label helpBT;
-	Label resetBTLink;
+	LinkText bodyText;
+	LinkText helpText;
 
 	bool multipleRevisionsDetected;
 
@@ -32,8 +33,6 @@ public:
 	void reset() override;
 
 	void checkProps();
-
-	void mouseDown(const MouseEvent &e) override;
 
 	void newMessage(const PropManager::PropManagerEvent &e) override;
 

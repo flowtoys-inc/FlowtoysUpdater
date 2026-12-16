@@ -39,7 +39,8 @@ also updates itself.
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |
 | Change CI | [BUILDING](BUILDING.md), [RELEASING](RELEASING.md) | `.github/workflows/build.yml`, `pr-checks.yml` |
 | Cut a release / sign macOS builds | [RELEASING](RELEASING.md) | `release-please-config.json`, `.github/workflows/release-please.yml`, `release.yml`, `install.iss` |
-| Update user-facing download links | [DISTRIBUTION](DISTRIBUTION.md) | `Source/PropConnectScreen.cpp`, `Source/FirmwareChooserScreen.cpp` (help-article URLs) |
+| Update user-facing download links | [DISTRIBUTION](DISTRIBUTION.md) | `Source/ConnectPageText.h`, `Source/FirmwareChooserScreen.cpp` (help-article URLs) |
+| Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links, verbatim from Sean), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp` |
 
 ---
 
