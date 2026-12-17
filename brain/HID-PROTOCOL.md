@@ -59,7 +59,7 @@ Status values: `NotSet 0`, `Idle 2`, `EraseBusy 3`, `ProgramIdle 4`, `ProgramBus
 
 ## Hardware revisions
 
-`hw_rev` values map to revision letters: `0x300`=C, `0x400`=D, `0x500`=E, `0x600`=F, `0x700`=G, `0x800`=H. Firmware/hardware compatibility is an exact match, with one exception: **Capsule revisions C and D accept each other's firmware**. For Vision/Club, the connect screen refuses to proceed if connected props report differing hardware revisions.
+`hw_rev` values map to revision letters: `0x300`=C, `0x400`=D, `0x500`=E, `0x600`=F, `0x700`=G, `0x800`=H. Firmware/hardware compatibility is an exact match, with one exception: **Capsule revisions C and D accept each other's firmware**. The connect screen and `--flash` refuse to flash props together if they need different firmware: for Vision/Club any differing revisions, for Capsule any mix other than C with D (so D with E is refused). The bootloader does not stop wrong firmware itself: its `Update` check compares against the `hw_rev` the updater read from it, so the updater is the only guard.
 
 ## Flash sequence (per prop, one thread each)
 

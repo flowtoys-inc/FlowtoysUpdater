@@ -17,6 +17,7 @@
 
 #pragma once
 #include <juce_core/juce_core.h>
+#include <vector>
 
 struct FirmwareImage
 {
@@ -57,6 +58,27 @@ struct FirmwareImage
 		}
 
 		return deviceHwRev == firmwareHwRev;
+	}
+
+	// True if every revision takes the firmware.
+	static bool isHardwareRevCompatibleWithAll(int firmwareHwRev, const std::vector<int>& deviceHwRevs, bool allowCapsuleCDInterchange)
+	{
+		for (int rev : deviceHwRevs)
+			if (!isHardwareRevCompatible(firmwareHwRev, rev, allowCapsuleCDInterchange)) return false;
+		return true;
+	}
+
+	// Props can be flashed together only if they run the same firmware, so
+	// their revisions must be in one compatibility group: Capsule C and D
+	// together, every other revision on its own. Vision has no groups, so
+	// any difference splits it. The groups are isHardwareRevCompatible's,
+	// which is symmetric, so comparing each prop with the first is enough.
+	static bool sameFirmwareFamily(const std::vector<int>& deviceHwRevs, bool allowCapsuleCDInterchange)
+	{
+		if (deviceHwRevs.empty()) return true;
+		for (int rev : deviceHwRevs)
+			if (!isHardwareRevCompatible(deviceHwRevs.front(), rev, allowCapsuleCDInterchange)) return false;
+		return true;
 	}
 
 	// Returns nullptr on any malformed input: not a zip, missing entries,

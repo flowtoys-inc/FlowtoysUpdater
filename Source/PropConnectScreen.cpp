@@ -107,22 +107,10 @@ void PropConnectScreen::reset()
 
 void PropConnectScreen::checkProps()
 {
-	uint16_t hwRev = 0;
-	multipleRevisionsDetected = false;
-
-	if (PropManager::getInstance()->selectedType == PropType::CLUB) // only check vision
-	{
-		for (auto &p : PropManager::getInstance()->props)
-		{
-			if (hwRev == 0) hwRev = p->hw_rev;
-			if (hwRev != p->hw_rev)
-			{
-				DBG("Revision different " << (int)hwRev << " / " << (int)p->hw_rev);
-				multipleRevisionsDetected = true;
-				break;
-			}
-		}
-	}
+	//Props flashed together get one firmware, so they must all take it:
+	//Capsule C and D mix, any other difference is refused (FirmwareImage.h).
+	PropManager *pm = PropManager::getInstance();
+	multipleRevisionsDetected = !FirmwareImage::sameFirmwareFamily(pm->hwRevs(), pm->selectedType == PropType::CAPSULE);
 
 	flashBT.setEnabled(PropManager::getInstance()->props.size() > 0 && !multipleRevisionsDetected);
 

@@ -203,17 +203,15 @@ int flash(const FirmwareImage& image, std::vector<FoundProp>& props, bool force,
 		return Refused;
 	}
 
-	//Same rule as the connect screen: Vision props on one flash must share a revision.
-	if (imageType == CLUB)
+	//Same rule as the connect screen: props flashed together must take the same
+	//firmware. Capsule C and D mix; any other difference is refused, even with --force.
+	std::vector<int> revs;
+	for (auto& j : jobs)
+		revs.push_back(j->session.hw_rev);
+	if (!FirmwareImage::sameFirmwareFamily(revs, imageType == CAPSULE))
 	{
-		for (auto& j : jobs)
-		{
-			if (j->session.hw_rev != jobs[0]->session.hw_rev)
-			{
-				print("refused: the connected Vision props have different hardware revisions; flash them separately");
-				return Refused;
-			}
-		}
+		print("refused: the connected " + displayNames[imageType] + " props have different hardware revisions; flash them separately");
+		return Refused;
 	}
 
 	for (auto& j : jobs)

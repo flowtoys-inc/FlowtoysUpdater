@@ -16,6 +16,13 @@ FlowtoysUpdater is a small JUCE GUI app (~3.7k lines of application code). It is
 
 Each screen's real work is triggered from its `reset()` (called on entry). In Debug builds, Cmd+N skips to the next screen for UI testing without hardware.
 
+Props flashed together all get one firmware, so the connect screen refuses (red "different hardware
+revisions" warning, "next step" disabled) any mix that needs different firmware, for both prop types:
+Capsule C and D share firmware and may mix, any other difference is refused, and Vision has no shared
+revisions at all. The firmware chooser then offers only firmware every connected prop takes, and its local-file
+"Are you SURE?" warning checks every prop, not just the first. The rule is `FirmwareImage::sameFirmwareFamily`
+and `isHardwareRevCompatibleWithAll`, built on `isHardwareRevCompatible`, the one place the C+D group is defined.
+
 ## Headless mode
 
 Given any `--` option, `Main.cpp` runs the command line instead of the wizard: no window, no singletons, no
@@ -25,8 +32,8 @@ against `Tests/FakeBootloader.h` (`Tests/CliTests.cpp`). `Source/CliHid.cpp` fin
 over hidapi and prints to stdout. On Windows the app is a GUI-subsystem exe; `Source/WinConsole.cpp`
 attaches it to the calling console when stdout isn't already redirected.
 
-`--flash` keeps the wizard's safety rules: only props of the image's `usb_pid`, Vision/Club props must share
-a hardware revision, a revision mismatch is refused unless `--force` (the wizard's "Are you SURE?" override),
+`--flash` keeps the wizard's safety rules: only props of the image's `usb_pid`, props that need different
+firmware are refused together even with `--force` (Capsule C+D may mix, as on the connect screen), a revision mismatch is refused unless `--force` (the wizard's "Are you SURE?" override),
 and Capsule revisions C and D accept each other's firmware. It flashes all matching props in parallel, one
 thread each, like the wizard.
 
