@@ -9,7 +9,7 @@ FlowtoysUpdater is a small JUCE GUI app (~3.7k lines of application code). It is
 | # | Screen | What happens |
 |---|---|---|
 | 1 | `PropChooserScreen` | Pick prop type: Capsule 2.0 (PID `0x1000`) or Vision/Club (PID `0x1001`) |
-| 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop; for Vision/Club, all with the same hardware revision |
+| 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop; for Vision/Club, all with the same hardware revision, else a red boxed warning (`RevisionWarning.h`, the web updater's `#ff5c5c`) |
 | 3 | `FirmwareChooserScreen` | Pick a downloaded firmware (filtered by hardware compatibility) or a local `.fwimg` file |
 | 4 | `UploadScreen` | Flash all connected props in parallel; progress bar |
 | 5 | `EndScreen` | Done; restart or flash more props of the same type |
