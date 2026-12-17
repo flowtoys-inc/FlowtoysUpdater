@@ -42,7 +42,7 @@ also updates itself.
 | Cut a release / sign macOS builds | [RELEASING](RELEASING.md) | `release-please-config.json`, `.github/workflows/release-please.yml`, `release.yml`, `scripts/macos-release.sh`, `install.iss` |
 | Release the Mac files without a GitHub Mac runner | [RELEASING-MAC-LOCALLY](RELEASING-MAC-LOCALLY.md) | `scripts/release-mac.sh`, `scripts/macos-release.sh`, `Tests/scripts/release_mac_tests.sh` |
 | Update user-facing download links | [DISTRIBUTION](DISTRIBUTION.md) | `Source/ConnectPageText.h`, `Source/FirmwareChooserScreen.cpp` (help-article URLs) |
-| Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links, verbatim from Sean), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp` |
+| Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links, verbatim from Sean), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp`; the mixed-revision warning's look: `Source/RevisionWarning.h`, `Tests/RevisionWarningTests.cpp` |
 
 ---
 

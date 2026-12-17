@@ -10,6 +10,7 @@
 
 #include "PropConnectScreen.h"
 #include "FirmwareManager.h"
+#include "RevisionWarning.h"
 
 PropConnectScreen::PropConnectScreen() :
 	AppScreen("Connect Props", CONNECT),
@@ -39,19 +40,28 @@ void PropConnectScreen::paint(Graphics &g)
 	r.setTop(bodyText.getBottom() + 10);
 
 	int numProps = PropManager::getInstance()->props.size();
+	bool showWarning = numProps > 0 && multipleRevisionsDetected;
 	String s = "";
 
 	if (numProps > 0)
 	{
 		s += "-------   CONNECTED PROPS   ----------\n\n";
-		if (multipleRevisionsDetected)
-		{
-			s += "different hardware revisions have been detected in the connected props.\nplease only connect props of the same revision.\n\n";
-		}
-		else
+		if (!showWarning)
 		{
 			s += String(numProps) + " " + displayNames[(int)(PropManager::getInstance()->selectedType)].toLowerCase() + " connected:\n";
 		}
+	}
+
+	g.setColour(Colours::lightgrey);
+
+	if (showWarning)
+	{
+		//Header, then the red warning box, then the props list below it.
+		int lineHeight = roundToInt(g.getCurrentFont().getHeight());
+		g.drawFittedText(s, r.removeFromTop(lineHeight * 2), Justification::centredTop, 2);
+		RevisionWarning::draw(g, RevisionWarning::boxIn(r));
+		r.removeFromTop(RevisionWarning::height + lineHeight);
+		s = "";
 	}
 
 
@@ -63,8 +73,6 @@ void PropConnectScreen::paint(Graphics &g)
 		index++;
 	}
 
-
-	g.setColour(Colours::lightgrey);
 
 	/*
 	g.drawFittedText("firmware to be uploaded:\n" + FirmwareManager::getInstance()->selectedFirmware->infos, tr, Justification::centred, 2);
