@@ -78,6 +78,8 @@ ctest --test-dir build --output-on-failure
 
 Pass `-DFLOWTOYS_BUILD_TESTS=OFF` at configure time to skip the test target entirely.
 
+CTest also runs `Tests/scripts/release_mac_tests.sh` (not on Windows), the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too. See [RELEASING-MAC-LOCALLY.md](RELEASING-MAC-LOCALLY.md#tests).
+
 ### Launch smoke test
 
 CI also launches the built app on every platform (`Launch smoke test` in `build.yml`): `--version` must
@@ -105,6 +107,7 @@ uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp Tests/*.h    # or
 ```
 
 CI fails the `clang-format` job if a file would change.
+The same job runs `shellcheck -x scripts/*.sh Tests/scripts/*.sh Tests/scripts/stubs/fake` on the release scripts.
 
 ## Build options / conventions
 

@@ -20,6 +20,7 @@ also updates itself.
 | [`FIRMWARE-FORMAT.md`](FIRMWARE-FORMAT.md) | The `.fwimg` ZIP (`data` + `meta` JSON), the `firmwares.php` server index, the local cache. |
 | [`BUILDING.md`](BUILDING.md) | Prerequisites and build commands for macOS, Windows and Linux, the udev rule, tests, warnings and formatting. |
 | [`RELEASING.md`](RELEASING.md) | release-please flow, artifact naming contract, `update.json` schema, macOS signing and notarization, publishing to the `fusion/` bucket prefix, dependency updates. |
+| [`RELEASING-MAC-LOCALLY.md`](RELEASING-MAC-LOCALLY.md) | `scripts/release-mac.sh`: build, notarize and attach the macOS release files from a Mac when GitHub has no Mac runner; the one-time notarytool profile. |
 | [`DISTRIBUTION.md`](DISTRIBUTION.md) | Where users download the app, the help articles the app links to (edit in place, never delete), the Windows no-signing decision. |
 
 ---
@@ -38,7 +39,8 @@ also updates itself.
 | Fix cross-thread UI updates | [ARCHITECTURE](ARCHITECTURE.md#threads-and-events) | `Source/QueuedNotifier.h` |
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |
 | Change CI | [BUILDING](BUILDING.md), [RELEASING](RELEASING.md) | `.github/workflows/build.yml`, `pr-checks.yml` |
-| Cut a release / sign macOS builds | [RELEASING](RELEASING.md) | `release-please-config.json`, `.github/workflows/release-please.yml`, `release.yml`, `install.iss` |
+| Cut a release / sign macOS builds | [RELEASING](RELEASING.md) | `release-please-config.json`, `.github/workflows/release-please.yml`, `release.yml`, `scripts/macos-release.sh`, `install.iss` |
+| Release the Mac files without a GitHub Mac runner | [RELEASING-MAC-LOCALLY](RELEASING-MAC-LOCALLY.md) | `scripts/release-mac.sh`, `scripts/macos-release.sh`, `Tests/scripts/release_mac_tests.sh` |
 | Update user-facing download links | [DISTRIBUTION](DISTRIBUTION.md) | `Source/ConnectPageText.h`, `Source/FirmwareChooserScreen.cpp` (help-article URLs) |
 | Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links, verbatim from Sean), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp` |
 

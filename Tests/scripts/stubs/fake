@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# One stub for every external tool release-mac.sh and macos-release.sh call
+# (each other file here is a symlink to it). It logs "<tool> <args>" to
+# $FAKE_STATE/log and behaves as the FAKE_* variables set by
+# release_mac_tests.sh say.
+set -u
+tool="$(basename "$0")"
+echo "$tool $*" >>"$FAKE_STATE/log"
+last() { eval "echo \"\${$#}\""; }
+
+case "$tool" in
+  uname)
+    if [ "${1:-}" = "-s" ]; then echo "$FAKE_UNAME"; else exec /usr/bin/uname "$@"; fi ;;
+  gh)
+    case "$1 $2" in
+      "release view")
+        [ -z "${FAKE_NO_RELEASE:-}" ] || { echo "release not found" >&2; exit 1; }
+        n=$(($(cat "$FAKE_STATE/views" 2>/dev/null || echo 0) + 1))
+        echo "$n" >"$FAKE_STATE/views"
+        if [ "$n" -ge 2 ] && [ -f "$FAKE_STATE/assets_later" ]; then cat "$FAKE_STATE/assets_later" >>"$FAKE_STATE/assets"; fi
+        cat "$FAKE_STATE/assets" ;;
+      "run list") [ -n "${FAKE_NO_RUN:-}" ] || echo "$FAKE_RUN_ID" ;;
+      "run view") echo "$FAKE_RUN_SHA" ;;
+      "run download")
+        [ -z "${FAKE_DOWNLOAD_FAIL:-}" ] || { echo "no valid artifacts found to download" >&2; exit 1; }
+        name="" dir=.
+        while [ $# -gt 0 ]; do
+          case "$1" in -n) name="$2"; shift ;; -D) dir="$2"; shift ;; esac
+          shift
+        done
+        case "$name" in
+          release-windows) echo exe >"$dir/FlowtoysUpdater-win-x64-$FAKE_VERSION.exe" ;;
+          release-linux) echo zip >"$dir/FlowtoysUpdater-linux-$FAKE_VERSION.zip" ;;
+        esac ;;
+      "release upload") ;;
+      *) echo "fake gh: unexpected $*" >&2; exit 1 ;;
+    esac ;;
+  security)
+    cat "$FAKE_STATE/identities" ;;
+  xcrun)
+    case "$1 $2" in
+      "notarytool history")
+        [ -z "${FAKE_NO_PROFILE:-}" ] || { echo "Error: No Keychain password item found for profile" >&2; exit 69; } ;;
+      "notarytool submit")
+        echo "{\"id\":\"abc-123\",\"status\":\"${FAKE_NOTARY_STATUS:-Accepted}\",\"message\":\"Processing complete\"}" ;;
+      "notarytool log") echo '{"issues":[]}' ;;
+      "stapler staple") ;;
+      "stapler validate")
+        [ -z "${FAKE_STAPLER_FAIL:-}" ] || { echo "does not have a ticket stapled to it" >&2; exit 65; } ;;
+      *) echo "fake xcrun: unexpected $*" >&2; exit 1 ;;
+    esac ;;
+  plutil)
+    sed -nE "s/.*\"$2\":\"([^\"]*)\".*/\1/p" ;;
+  cmake)
+    if [ "$1" = "--build" ]; then
+      exe="$2/FlowtoysUpdater_artefacts/Release/FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater"
+      mkdir -p "$(dirname "$exe")"
+      printf '#!/bin/sh\necho "FlowtoysUpdater %s"\n' "$FAKE_APP_VERSION" >"$exe"
+      chmod +x "$exe"
+    fi ;;
+  codesign)
+    case " $* " in
+      *" --verify "*) [ -z "${FAKE_VERIFY_FAIL:-}" ] || { echo "a sealed resource is missing or invalid" >&2; exit 1; } ;;
+      *" -dv "*) printf 'Authority=Developer ID Application: Flowtoys, Inc. (YLHB8LP34S)\nTimestamp=Dec 16, 2026\nTeamIdentifier=YLHB8LP34S\nRuntime Version=26.0.0\n' >&2 ;;
+    esac ;;
+  ditto)
+    if [ "$1" = "-x" ]; then mkdir -p "$(last "$@")/FlowtoysUpdater.app"; else echo zip >"$(last "$@")"; fi ;;
+  pkgbuild)
+    echo pkg >"$(last "$@")" ;;
+  spctl)
+    if [ -n "${FAKE_SPCTL_FAIL:-}" ]; then echo "$(last "$@"): rejected" >&2; exit 3; fi
+    printf '%s: accepted\nsource=Notarized Developer ID\n' "$(last "$@")" >&2 ;;
+  lipo) echo "x86_64 arm64" ;;
+  xcodebuild) echo "Xcode 26.6" ;;
+  pkgutil) ;;
+  *) echo "fake: no stub for $tool" >&2; exit 1 ;;
+esac
