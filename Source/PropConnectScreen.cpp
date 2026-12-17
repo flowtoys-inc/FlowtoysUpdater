@@ -103,7 +103,6 @@ void PropConnectScreen::checkProps()
 	//Capsule C and D mix, any other difference is refused (FirmwareImage.h).
 	PropManager *pm = PropManager::getInstance();
 	multipleRevisionsDetected = !FirmwareImage::sameFirmwareFamily(pm->hwRevs(), pm->selectedType == PropType::CAPSULE);
-	if (multipleRevisionsDetected) DBG("Props need different firmware, not flashing them together");
 
 	flashBT.setEnabled(PropManager::getInstance()->props.size() > 0 && !multipleRevisionsDetected);
 
