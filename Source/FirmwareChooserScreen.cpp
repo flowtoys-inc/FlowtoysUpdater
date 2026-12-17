@@ -48,11 +48,8 @@ void FirmwareChooserScreen::updateVisibility()
 
 	fwList = FirmwareManager::getInstance()->getFirmwaresForType(PropManager::getInstance()->selectedType, -1);
 
-	int targetHW = -1;
-	if (PropManager::getInstance()->props.size() > 0)
-	{
-		targetHW = PropManager::getInstance()->props[0]->hw_rev;
-	}
+	//Offer only firmware that every connected prop takes, not just the first.
+	std::vector<int> targetHWs = PropManager::getInstance()->hwRevs();
 
 
 	int indexToSelect = -1;
@@ -62,9 +59,9 @@ void FirmwareChooserScreen::updateVisibility()
 		String label = fwList[i]->infos;
 		if (isLocal) label += " (local)";
 #if JUCE_DEBUG && JUCE_WINDOWS
-		else if (targetHW == -1) {} //keep for testing
+		else if (targetHWs.empty()) {} //keep for testing
 #endif
-		else if (!fwList[i]->isHardwareCompatible(targetHW))
+		else if (targetHWs.empty() || !fwList[i]->isHardwareCompatibleWithAll(targetHWs))
 		{
 			DBG("Not compatible hardware !");
 			continue;
@@ -203,11 +200,17 @@ void FirmwareChooserScreen::buttonClicked(Button* b)
 			{
 				if (FirmwareManager::getInstance()->localFirmware != nullptr)
 				{
-					int targetHW = -1;
-					if (PropManager::getInstance()->props.size() > 0) targetHW = PropManager::getInstance()->props[0]->hw_rev;
-
 					std::shared_ptr<Firmware> fw = FirmwareManager::getInstance()->localFirmware;
-					bool compatibleHW = fw->isHardwareCompatible(targetHW);
+
+					//Warn if any connected prop doesn't take it, naming the first that doesn't.
+					int targetHW = -1;
+					for (int rev : PropManager::getInstance()->hwRevs())
+						if (!fw->isHardwareCompatible(rev))
+						{
+							targetHW = rev;
+							break;
+						}
+					bool compatibleHW = targetHW == -1 && PropManager::getInstance()->props.size() > 0;
 
 					if (!compatibleHW)
 					{

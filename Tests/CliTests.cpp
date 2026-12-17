@@ -244,6 +244,54 @@ TEST_CASE("cli --flash: Visions with mixed revisions are refused, even with --fo
 	CHECK(untouched(g));
 }
 
+TEST_CASE("cli --flash: Capsules D and E together are refused, even with --force")
+{
+	// They need different firmware, and the bootloader doesn't stop the wrong one.
+	Bus bus;
+	auto& d = bus.addBootloader(CAPSULE, 0x400);
+	auto& e = bus.addBootloader(CAPSULE, 0x500);
+
+	CHECK(Cli::flash(image(CAPSULE, 0x400), bus.props, true, bus.print, bus.noSleep) == Cli::Refused);
+	CHECK(untouched(d));
+	CHECK(untouched(e));
+	CHECK(bus.printed("refused: the connected Capsule 2.0 props have different hardware revisions"));
+}
+
+TEST_CASE("cli --flash: Capsules C and D together share firmware and flash")
+{
+	Bus bus;
+	auto& c = bus.addBootloader(CAPSULE, 0x300);
+	auto& d = bus.addBootloader(CAPSULE, 0x400);
+	auto img = image(CAPSULE, 0x400);
+
+	CHECK(Cli::flash(img, bus.props, false, bus.print, bus.noSleep) == Cli::Ok);
+	CHECK(wasFlashed(c, img));
+	CHECK(wasFlashed(d, img));
+}
+
+TEST_CASE("cli --flash: Visions C and E together are refused")
+{
+	Bus bus;
+	auto& c = bus.addBootloader(CLUB, 0x300);
+	auto& e = bus.addBootloader(CLUB, 0x500);
+
+	CHECK(Cli::flash(image(CLUB, 0x300), bus.props, false, bus.print, bus.noSleep) == Cli::Refused);
+	CHECK(untouched(c));
+	CHECK(untouched(e));
+	CHECK(bus.printed("refused: the connected Vision props have different hardware revisions"));
+}
+
+TEST_CASE("cli --flash: Visions C and D together are refused, they have no shared firmware")
+{
+	Bus bus;
+	auto& c = bus.addBootloader(CLUB, 0x300);
+	auto& d = bus.addBootloader(CLUB, 0x400);
+
+	CHECK(Cli::flash(image(CLUB, 0x300), bus.props, false, bus.print, bus.noSleep) == Cli::Refused);
+	CHECK(untouched(c));
+	CHECK(untouched(d));
+}
+
 TEST_CASE("cli --flash: props of the other type and app-mode props are skipped")
 {
 	Bus bus;

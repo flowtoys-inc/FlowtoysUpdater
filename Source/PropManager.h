@@ -27,6 +27,15 @@ public:
 
 	OwnedArray<Prop> props;
 
+	//Each connected prop's hardware revision, for the FirmwareImage rules
+	std::vector<int> hwRevs() const
+	{
+		std::vector<int> revs;
+		for (auto* p : props)
+			revs.push_back(p->hw_rev);
+		return revs;
+	}
+
 	Array<float> flashProgresses;
 	Array<bool> flashSuccess;
 	Array<bool> processedFlashes;

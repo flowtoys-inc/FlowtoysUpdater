@@ -119,3 +119,36 @@ TEST_CASE("capsule revisions C and D accept each other's firmware")
 	CHECK_FALSE(FirmwareImage::isHardwareRevCompatible(0x300, 0x500, true));
 	CHECK_FALSE(FirmwareImage::isHardwareRevCompatible(0x500, 0x400, true));
 }
+
+TEST_CASE("firmware must suit every prop, not just the first")
+{
+	CHECK(FirmwareImage::isHardwareRevCompatibleWithAll(0x400, {0x300, 0x400}, true));
+	CHECK_FALSE(FirmwareImage::isHardwareRevCompatibleWithAll(0x400, {0x400, 0x500}, true));
+	CHECK_FALSE(FirmwareImage::isHardwareRevCompatibleWithAll(0x500, {0x400, 0x500}, true));
+	CHECK_FALSE(FirmwareImage::isHardwareRevCompatibleWithAll(0x300, {0x300, 0x400}, false));
+	CHECK(FirmwareImage::isHardwareRevCompatibleWithAll(0x500, {}, true));
+}
+
+TEST_CASE("Capsule props share firmware within C+D, otherwise only with the same revision")
+{
+	CHECK(FirmwareImage::sameFirmwareFamily({0x300, 0x400}, true));
+	CHECK(FirmwareImage::sameFirmwareFamily({0x400, 0x300, 0x400}, true));
+	CHECK(FirmwareImage::sameFirmwareFamily({0x500, 0x500}, true));
+	CHECK_FALSE(FirmwareImage::sameFirmwareFamily({0x400, 0x500}, true));
+	CHECK_FALSE(FirmwareImage::sameFirmwareFamily({0x300, 0x500}, true));
+	// The odd one out need not be first or last.
+	CHECK_FALSE(FirmwareImage::sameFirmwareFamily({0x300, 0x500, 0x400}, true));
+}
+
+TEST_CASE("Vision props share firmware only with the same revision")
+{
+	CHECK(FirmwareImage::sameFirmwareFamily({0x600, 0x600}, false));
+	CHECK_FALSE(FirmwareImage::sameFirmwareFamily({0x300, 0x400}, false));
+	CHECK_FALSE(FirmwareImage::sameFirmwareFamily({0x300, 0x500}, false));
+}
+
+TEST_CASE("no props, or one, is always one family")
+{
+	CHECK(FirmwareImage::sameFirmwareFamily({}, true));
+	CHECK(FirmwareImage::sameFirmwareFamily({0x500}, false));
+}

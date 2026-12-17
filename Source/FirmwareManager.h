@@ -57,6 +57,11 @@ public:
 	{
 		return FirmwareImage::isHardwareRevCompatible(hwRev, hardwareRev, type == CAPSULE);
 	}
+
+	bool isHardwareCompatibleWithAll(const std::vector<int>& hardwareRevs)
+	{
+		return FirmwareImage::isHardwareRevCompatibleWithAll(hwRev, hardwareRevs, type == CAPSULE);
+	}
 };
 
 class FirmwareComparator
