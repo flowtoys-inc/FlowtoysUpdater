@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.5.0](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.4.0...v1.5.0) (2026-12-18)
+
+
+### Features
+
+* local macOS release command for when no Mac runner is free ([#75](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/75)) ([dd0613c](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/dd0613c42f7c388743a9c2bcba1687de5135882a))
+* show the mixed hardware revision warning in red ([#77](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/77)) ([a41a366](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/a41a3665b5ec0f4b565e6a1c7f0d55931fb9c9ce))
+
+
+### Bug Fixes
+
+* refuse Capsules that need different firmware together, allow C with D ([#78](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/78)) ([1b070f9](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/1b070f9c5e6a7af3e6e1fbe730eddd3ce6465f77))
+
+
+### Documentation
+
+* trim the protocol notes and move internal pages ([#80](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/80)) ([ec5b829](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/ec5b829e1a48848ba7e7b4ededc1e0484daeb63e))
+
 ## [1.4.0](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.3.0...v1.4.0) (2026-12-16)
 
 
