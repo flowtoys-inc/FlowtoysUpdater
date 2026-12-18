@@ -82,4 +82,4 @@ The app does not wait for a prop to come back after the reset; success is decide
 - A missed `GetStatus` reply never sends `Data`: the next poll has to be answered first.
 - Every byte acknowledged but no `ProgramDone` after 20 answered polls → flash error, no read-back and no `AppReset`, so the prop stays in its bootloader to be flashed again.
 - Not yet handled: a reply that arrives later than its 1 s timeout *and* after the next drain is still read one request behind. Drains make that window small, but they can't close it, because the protocol has no correlation IDs.
-- A prop that disappears mid-flash simply stops responding (enumeration is paused during flashing); it stays in bootloader mode and can be re-flashed — the bootloader itself is not overwritten.
+- A prop that disappears mid-flash simply stops responding (enumeration is paused during flashing); it stays in bootloader mode and can be re-flashed.

@@ -16,7 +16,7 @@ The macOS app is signed and notarized. The Windows installer isn't code signed, 
 
 ### Mac doesn't find your Capsule
 
-Mac laptops can ask *Allow accessory to connect?* when you plug in a prop, and hide it from the updater until you allow it. A Capsule only waits 2 seconds, so the question can disappear before you click.
+Mac laptops can ask *Allow accessory to connect?* when you plug in a prop, and hide it from the updater until you allow it. A Capsule only waits a moment, so the question can disappear before you click.
 
 1. In **System Settings → Privacy & Security → Allow accessories to connect**, choose **Automatically When Unlocked**. Note what it was set to.
 2. Keep the Mac unlocked and connect the Capsule again.
