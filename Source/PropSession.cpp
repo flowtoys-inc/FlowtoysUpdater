@@ -384,12 +384,11 @@ void PropSession::runFlash(Hooks& hooks)
 
 	DBG("Flashing done, reading back the app version...");
 
-	//Confirm the write before booting it. In the bootloader, GetVersion(App)
-	//reads the version block from the app area of flash, so it reflects the
-	//image just written. This matters most for Capsule 2.0: its app has no
-	//USB, so after AppReset(App) it never reappears and this is the only
-	//chance to check the result. isFlashing stays true until the outcome is
-	//known, so the manager can't count this prop as finished early.
+	//Confirm the write before booting it, by comparing the version the prop
+	//reports with the image's. This matters most for Capsule 2.0: it doesn't
+	//come back on USB after AppReset(App), so this is the only chance to
+	//check the result. isFlashing stays true until the outcome is known, so
+	//the manager can't count this prop as finished early.
 	discardPendingInput();
 	bool answered = sendGetVersion(Subject::App);
 	flashOutcome = FlashOutcome::classifyReadBack(answered, fw_rev, expectedFwRev);

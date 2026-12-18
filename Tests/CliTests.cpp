@@ -246,7 +246,7 @@ TEST_CASE("cli --flash: Visions with mixed revisions are refused, even with --fo
 
 TEST_CASE("cli --flash: Capsules D and E together are refused, even with --force")
 {
-	// They need different firmware, and the bootloader doesn't stop the wrong one.
+	// They need different firmware, and all props flashed together get the same one.
 	Bus bus;
 	auto& d = bus.addBootloader(CAPSULE, 0x400);
 	auto& e = bus.addBootloader(CAPSULE, 0x500);

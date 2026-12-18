@@ -33,7 +33,7 @@ struct Span
 
 using Spans = std::vector<Span>;
 
-//Freshdesk articles; edit them in place, never delete them (brain/DISTRIBUTION.md).
+//Freshdesk articles. Installed apps open these URLs, so edit the articles in place, never delete them.
 inline const String resetArticleUrl = "https://flowtoys2.freshdesk.com/support/solutions/articles/6000243506-how-to-reset-capsule-2-0-vision-light-or-vision-club-core";
 inline const String troubleshootingArticleUrl = "https://flowtoys2.freshdesk.com/support/solutions/articles/6000216768-flowos-firmware-updater-troubleshooting";
 

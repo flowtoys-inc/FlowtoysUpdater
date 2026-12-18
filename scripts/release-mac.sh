@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign, notarize and attach the macOS release files from a Mac, for
 # when the release workflow's macOS job can't run (no GitHub Mac runner).
-# See brain/RELEASING-MAC-LOCALLY.md.
+# Needs the Developer ID certificates and a notarytool profile.
 #
 #   scripts/release-mac.sh <version> [options]
 #
@@ -153,7 +153,7 @@ find_identity() {
   local policy="$1" kind="$2" names count
   names="$(security find-identity -v -p "$policy" | sed -nE "s/.*\"($kind: .*\($TEAM_ID\))\"$/\1/p" | sort -u)"
   count="$(printf '%s' "$names" | grep -c . || true)"
-  [ "$count" -eq 1 ] || die "expected one valid '$kind' identity for team $TEAM_ID in the keychain, found $count (security find-identity -v -p $policy). See brain/RELEASING.md, Getting the certificates."
+  [ "$count" -eq 1 ] || die "expected one valid '$kind' identity for team $TEAM_ID in the keychain, found $count (security find-identity -v -p $policy)."
   # Two certificates with this same name (a renewal) would be ambiguous too.
   count="$(security find-identity -v -p "$policy" | grep -cF "\"$names\"" || true)"
   [ "$count" -eq 1 ] || die "$count valid identities are named '$names'; codesign can't choose. Remove the expired or duplicate one from the keychain."
@@ -170,7 +170,7 @@ if ! xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>
 Set it up once (it prompts for the app-specific password and keeps it in your keychain):
   xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <your Apple ID> --team-id $TEAM_ID
 then check it with: xcrun notarytool history --keychain-profile $NOTARY_PROFILE
-Or pass another profile with --notary-profile <name>. See brain/RELEASING-MAC-LOCALLY.md."
+Or pass another profile with --notary-profile <name>."
 fi
 
 WORK="$ROOT/build/release-mac-$VERSION"

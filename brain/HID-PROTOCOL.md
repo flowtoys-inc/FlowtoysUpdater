@@ -14,20 +14,14 @@ Every prop exposes two USB personalities: **app mode** (normal operation) and **
 
 - A **Vision/Club** found in app mode is sent `AppReset(Bootloader)` to reboot it into the bootloader automatically.
 - A **Capsule** must be put into bootloader mode by hand (button sequence; the app links to instructions).
-  Its bootloader leaves after 2 s in either of these cases (read from the bootloader source):
-  - **USB isn't set up.** The computer hasn't configured the device within 2 s of the bootloader starting, or
-    USB has been suspended for 2 s since. This applies however the bootloader was entered, including the
-    button sequence.
-  - **No HID command arrives.** This applies only to a Capsule plugged in while switched off.
+  It waits only briefly for the updater, so connect it with the app already open. The app sends
+  `GetVersion(Bootloader)` and `GetVersion(App)` from the `Prop` constructor (`PropSession::identify`), right
+  after `hid_open`, on the first 10 Hz poll that sees the device. Keep that contact prompt.
 
-  The app sends `GetVersion(Bootloader)`
-  and `GetVersion(App)` from the `Prop` constructor (`PropSession::identify`), right after `hid_open`, on the first 10 Hz poll that
-  sees the device, which meets the second condition.
-
-  **macOS can cause the first.** Mac laptops may ask *Allow accessory to connect?* for a new USB device, and
-  don't show it to any app until it is allowed. A Capsule leaves its bootloader before most people can click.
-  Seen with a Capsule 2.0 rev E on a MacBook (2026-12-12): the prompt vanished and the Capsule dropped off
-  USB; on the next try, once macOS let it connect, it stayed in its bootloader. The README has the steps for users.
+  Mac laptops may ask *Allow accessory to connect?* for a new USB device, and don't show it to any app until it
+  is allowed. Seen with a Capsule 2.0 rev E on a MacBook (2026-12-12): the prompt vanished and the Capsule
+  dropped off USB before it was allowed; on the next try, once macOS let it connect, it stayed. The README has
+  the steps for users.
 
 Discovery is a 10 Hz `hid_enumerate` poll; devices are tracked by USB serial number.
 
@@ -59,7 +53,7 @@ Status values: `NotSet 0`, `Idle 2`, `EraseBusy 3`, `ProgramIdle 4`, `ProgramBus
 
 ## Hardware revisions
 
-`hw_rev` values map to revision letters: `0x300`=C, `0x400`=D, `0x500`=E, `0x600`=F, `0x700`=G, `0x800`=H. Firmware/hardware compatibility is an exact match, with one exception: **Capsule revisions C and D accept each other's firmware**. The connect screen and `--flash` refuse to flash props together if they need different firmware: for Vision/Club any differing revisions, for Capsule any mix other than C with D (so D with E is refused). The bootloader does not stop wrong firmware itself: its `Update` check compares against the `hw_rev` the updater read from it, so the updater is the only guard.
+`hw_rev` values map to revision letters: `0x300`=C, `0x400`=D, `0x500`=E, `0x600`=F, `0x700`=G, `0x800`=H. Firmware/hardware compatibility is an exact match, with one exception: **Capsule revisions C and D accept each other's firmware**. The connect screen and `--flash` refuse to flash props together if they need different firmware: for Vision/Club any differing revisions, for Capsule any mix other than C with D (so D with E is refused).
 
 ## Flash sequence (per prop, one thread each)
 
@@ -67,22 +61,20 @@ Status values: `NotSet 0`, `Idle 2`, `EraseBusy 3`, `ProgramIdle 4`, `ProgramBus
 2. `Update(totalBytesToSend, crc=0, vid, pid, hw_rev)`.
 3. **Erase phase**: poll `GetStatus` — `EraseBusy` → keep waiting; `Error` → abort; `ProgramIdle` → continue. Progress is estimated as `ackStatus / sizeToErase` with hardcoded erase sizes: **51200** bytes (Capsule), **113664** bytes (Vision/Club).
 4. **Program phase**: while status is `ProgramIdle` and `ackStatus < totalBytesToSend`, send a `Data` packet containing the 60 bytes at offset `ackStatus` — i.e. the device's acknowledged offset *is* the write cursor, giving implicit retry/resume within a session. A `Data` packet is only sent right after an *answered* `GetStatus`: after a missed reply the device may already have taken the last packet, and since `Data` carries no offset, bytes built from the stale ack would be written further on, undetected by the read-back (issue #68). The drain before each `GetStatus` (see *Responses*) keeps a late reply from shifting every later ack one request behind, which would corrupt the rest of the image the same way. `ProgramDone` → finished. Once every byte is acknowledged (`ackStatus ≥ totalBytesToSend`), the host polls for `ProgramDone` every 100 ms and fails the flash after 20 such answered polls without it (about 2 s), rather than polling forever.
-5. **Read-back**: drop any stale queued input reports, then send `GetVersion(App)`. In the bootloader this reads the version block from the app area of flash, so it reports the image just written. It is classified by `FlashOutcome::classifyReadBack` (`Source/FlashOutcome.h`):
+5. **Read-back**: drop any stale queued input reports, then send `GetVersion(App)`. The reply gives the version of the firmware now on the prop. It is classified by `FlashOutcome::classifyReadBack` (`Source/FlashOutcome.h`):
    - `fw_rev` equals the image's meta `fw_rev` → **verified**.
    - a different `fw_rev` → **failed**: `FLASH_ERROR`, and no `AppReset`, so the prop stays in its bootloader to be flashed again.
    - no answer, or an image whose meta has no `fw_rev` → **written, unverified**. Counted as a success (never a failure or a re-flash prompt); the end screen says "firmware written" and asks the user to replug the prop.
 6. `AppReset(App)` to boot the new firmware (verified and unverified outcomes only).
 
-The firmware image is padded to a multiple of 60 bytes so every `Data` packet is full. There is no CRC (the `crc` field exists in the protocol but the app sends 0, see issue #12); the version read-back above is the only post-flash check, and it confirms the version block, not every byte.
+The firmware image is padded to a multiple of 60 bytes so every `Data` packet is full. There is no CRC (the `crc` field exists in the protocol but the app sends 0, see issue #12); the version read-back above is the only post-flash check, and it compares the version only, not every byte.
 
 ### After `AppReset(App)`
 
 The app does not wait for a prop to come back after the reset; success is decided by the read-back above.
 
 - **Vision/Club** re-enumerates in app mode a fraction of a second later.
-- **Capsule 2.0** never comes back on USB: its app firmware does not enable USB, and the bootloader's reset boots straight into the app. That is expected, not a failure. Because the read-back is the only confirmation a Capsule ever gives, the end screen tells the user to unplug and replug a Capsule to finish.
-
-These Capsule behaviors come from reading the firmware sources and from a field report of Capsules not reappearing after a successful flash; the read-back on a Capsule bootloader 1.0 still needs a bench check.
+- **Capsule 2.0** doesn't come back on USB after a successful flash. That is expected, not a failure. Because the read-back is the only confirmation a Capsule ever gives, the end screen tells the user to unplug and replug a Capsule to finish.
 
 ## Failure behavior
 

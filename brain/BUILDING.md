@@ -26,6 +26,14 @@ Omit `-DCMAKE_OSX_ARCHITECTURES` for a faster native-only development build. The
 
 If `xcode-select -p` points at the CommandLineTools but you need a specific Xcode (e.g. a beta), prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` instead of switching system-wide.
 
+To package your build as the `.zip` and `.pkg` a release has, use the release workflow's own script. Without signing certificates the app is ad-hoc signed and the pkg is unsigned:
+
+```bash
+scripts/macos-release.sh build build
+APP=build/FlowtoysUpdater_artefacts/Release/FlowtoysUpdater.app
+scripts/macos-release.sh package "$APP" x.y.z dist
+```
+
 ## Windows
 
 Requires Visual Studio 2022 (Community is fine) with the C++ workload, and CMake.
@@ -78,7 +86,7 @@ ctest --test-dir build --output-on-failure
 
 Pass `-DFLOWTOYS_BUILD_TESTS=OFF` at configure time to skip the test target entirely.
 
-CTest also runs `Tests/scripts/release_mac_tests.sh` (not on Windows), the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too. See [RELEASING-MAC-LOCALLY.md](RELEASING-MAC-LOCALLY.md#tests).
+CTest also runs `Tests/scripts/release_mac_tests.sh` (not on Windows), the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too: `gh`, `codesign`, `xcrun`, `cmake` and the rest are stubs (`Tests/scripts/stubs/fake`, which logs every call), and GitHub is a local bare repo. Run them with `TEST_BASH=/bin/bash` to check macOS's bash 3.2 too.
 
 ### Launch smoke test
 
@@ -111,6 +119,7 @@ The same job runs `shellcheck -x scripts/*.sh Tests/scripts/*.sh Tests/scripts/s
 
 ## Build options / conventions
 
-- The app version lives in exactly one place: `project(FlowtoysUpdater VERSION x.y.z)` in the root `CMakeLists.txt`. release-please bumps it; release tags (`vx.y.z`) must match it (CI enforces this — see [RELEASING.md](RELEASING.md)).
+- The app version lives in exactly one place: `project(FlowtoysUpdater VERSION x.y.z)` in the root `CMakeLists.txt`. release-please bumps it; release tags (`vx.y.z`) must match it (CI enforces this). The file names are in [SELF-UPDATE.md](SELF-UPDATE.md).
 - CI builds run on every PR (`.github/workflows/build.yml`): clang-format, then macOS (`macos-26`; arm64 on PRs, universal on `master`), Windows (`windows-2025`), Linux on `ubuntu-26.04` for the newest compiler, and Linux inside an `ubuntu:22.04` container. That last one is the build that ships, because a binary only runs on glibc versions at least as new as the one it was built against. Those legs build Release. One more, Linux (Debug) on `ubuntu-26.04`, builds and tests Debug (never packaged) to catch code that only Debug compiles, such as `DBG()` and `jassert()` arguments. Docs-only changes (`**.md`, `brain/**`, `LICENSE`) skip the build.
 - Every PR also runs `.github/workflows/pr-checks.yml`: the PR title must be a [Conventional Commit](https://www.conventionalcommits.org/), and TruffleHog scans the commits for secrets.
+- Dependabot (`.github/dependabot.yml`) updates GitHub Actions and the `ThirdParty/` submodules weekly. The Catch2 pin in `Tests/CMakeLists.txt` and the clang-format pin in `build.yml` are bumped by hand.
