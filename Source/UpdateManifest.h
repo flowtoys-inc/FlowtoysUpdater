@@ -8,7 +8,7 @@
     network and GUI code so it can be unit-tested. Depends on juce_core only.
 
     update.json's optional "files" map gives the size and sha256 of each
-    installer by file name (brain/RELEASING.md). Older clients ignore it.
+    installer by file name (brain/SELF-UPDATE.md). Older clients ignore it.
 
   ==============================================================================
 */

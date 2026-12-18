@@ -12,11 +12,11 @@ Runs on macOS (Apple Silicon and Intel), Windows (x64), and Linux.
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md). It starts at 1.2.1; for older versions see [all releases](https://github.com/flowtoys-inc/FlowtoysUpdater/releases).
 - User instructions: [flowtoys product support](https://flowtoys.com/pages/product-support) → flowOS firmware update
 
-The macOS app is signed and notarized. The Windows installer isn't code signed, so SmartScreen may say *Windows protected your PC*: choose *More info → Run anyway*. Where users find the updater is in [brain/DISTRIBUTION.md](brain/DISTRIBUTION.md).
+The macOS app is signed and notarized. The Windows installer isn't code signed, so SmartScreen may say *Windows protected your PC*: choose *More info → Run anyway*.
 
 ### Mac doesn't find your Capsule
 
-Mac laptops can ask *Allow accessory to connect?* when you plug in a prop, and hide it from the updater until you allow it. A Capsule only waits 2 seconds, so the question can disappear before you click.
+Mac laptops can ask *Allow accessory to connect?* when you plug in a prop, and hide it from the updater until you allow it. A Capsule only waits a moment, so the question can disappear before you click.
 
 1. In **System Settings → Privacy & Security → Allow accessories to connect**, choose **Automatically When Unlocked**. Note what it was set to.
 2. Keep the Mac unlocked and connect the Capsule again.
@@ -50,11 +50,10 @@ The app lands in `build/FlowtoysUpdater_artefacts/Release/`. Full per-platform i
 | Document | Contents |
 |---|---|
 | [brain/BUILDING.md](brain/BUILDING.md) | Build prerequisites and commands per platform, running the tests |
-| [brain/RELEASING.md](brain/RELEASING.md) | Release process: versioning, tagging, CI artifacts, signing, server-side steps |
 | [brain/ARCHITECTURE.md](brain/ARCHITECTURE.md) | How the app is put together: screens, managers, threads |
 | [brain/HID-PROTOCOL.md](brain/HID-PROTOCOL.md) | The USB HID bootloader protocol used to flash props |
 | [brain/FIRMWARE-FORMAT.md](brain/FIRMWARE-FORMAT.md) | The `.fwimg` firmware file format and the server index |
-| [brain/DISTRIBUTION.md](brain/DISTRIBUTION.md) | Where users download the app, which help articles to keep in sync |
+| [brain/SELF-UPDATE.md](brain/SELF-UPDATE.md) | What the in-app updater reads: release file names and `update.json` |
 
 ## Contributing
 
@@ -73,7 +72,7 @@ Pull requests are welcome. The flowtoys-inc rules for every repo are in [CONTRIB
 
 ## Versions and releases
 
-Versions follow [semantic versioning](https://semver.org), and each release is tagged `vX.Y.Z`. [release-please](https://github.com/googleapis/release-please) writes the version, the changelog and the tag from PR titles, so don't edit or create those by hand. The full checklist, including the hardware test and publishing to the in-app updater, is in [brain/RELEASING.md](brain/RELEASING.md).
+Versions follow [semantic versioning](https://semver.org), and each release is tagged `vX.Y.Z`. [release-please](https://github.com/googleapis/release-please) writes the version, the changelog and the tag from PR titles, so don't edit or create those by hand. flowtoys maintainers test each release on real props and then publish it to the in-app updater, which reads the files described in [brain/SELF-UPDATE.md](brain/SELF-UPDATE.md).
 
 ## License
 

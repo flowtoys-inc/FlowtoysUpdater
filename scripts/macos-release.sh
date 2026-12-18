@@ -23,7 +23,7 @@
 # NOTARY_APPLE_ID, NOTARY_PASSWORD and NOTARY_TEAM_ID from the environment.
 # Nothing here prints them.
 #
-# Output names follow the self-updater's contract (brain/RELEASING.md):
+# Output names follow the self-updater's contract (brain/SELF-UPDATE.md):
 #   <out-dir>/FlowtoysUpdater-osx-<version>.zip and .pkg
 
 set -euo pipefail

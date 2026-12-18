@@ -9,18 +9,17 @@
 #   FlowtoysUpdater-linux-<version>.zip
 #
 # macOS signing + notarization run only when the corresponding secrets
-# exist (see brain/RELEASING.md); without them the release is unsigned,
-# which works for right-click-open installs but is Gatekeeper-blocked
-# on normal download. Publishing to flow-toys.com (the installers and
-# update.json, on S3) remains a manual step (brain/RELEASING.md).
+# exist; without them the release is unsigned, which works for
+# right-click-open installs but is Gatekeeper-blocked on normal download.
+# Publishing to the in-app updater (the installers and update.json,
+# brain/SELF-UPDATE.md) remains a manual step.
 #
 # The macOS build, signing, packaging, notarization and checks are in
 # scripts/macos-release.sh, shared with scripts/release-mac.sh, which does
-# this job from a Mac when no GitHub Mac runner is free
-# (brain/RELEASING-MAC-LOCALLY.md).
+# this job from a Mac when no GitHub Mac runner is free.
 #
 # Tags pushed by hand don't trigger anything: release-please owns versions
-# and tags (brain/RELEASING.md).
+# and tags.
 #
 # Anything not called with a tag is a dry run: it builds, signs and
 # notarizes exactly like a real release, using the CMakeLists.txt

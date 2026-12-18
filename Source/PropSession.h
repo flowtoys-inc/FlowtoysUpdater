@@ -119,9 +119,8 @@ public:
 	FlashOutcome::Outcome flashOutcome = FlashOutcome::Outcome::WrittenUnverified;
 
 	// First contact after the device is opened. An app-mode prop is asked to
-	// reboot into its bootloader; a bootloader is asked for both versions,
-	// which also keeps a Capsule plugged in while off from leaving its
-	// bootloader (brain/HID-PROTOCOL.md).
+	// reboot into its bootloader; a bootloader is asked for both versions.
+	// Call it as soon as the device is open (brain/HID-PROTOCOL.md).
 	void identify(bool bootloaderMode);
 
 	// The whole flash sequence: reset to Idle, Update, erase, program,

@@ -37,7 +37,7 @@ TEST_CASE("end screen: verified Vision props keep the original message")
 	CHECK(FlashOutcome::endScreenText(2, 0, false) == "update successful.\nready to flow ...");
 }
 
-TEST_CASE("end screen: verified Capsules are told to replug, since they never come back on USB")
+TEST_CASE("end screen: verified Capsules are told to replug, since they don't come back on USB")
 {
 	auto text = FlashOutcome::endScreenText(1, 0, true);
 	CHECK(text.startsWith("update successful."));

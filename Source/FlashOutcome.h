@@ -7,10 +7,9 @@
     unit-tested without a prop. Depends on juce_core only.
 
     After ProgramDone and before AppReset(App), Prop::run sends
-    GetVersion(App) to the bootloader. The bootloader reads the version block
-    from the app area of flash, so the answer reflects the image just written.
-    That read-back is the only confirmation a Capsule 2.0 ever gives: its app
-    firmware has no USB, so it never reappears after the reset.
+    GetVersion(App) and compares the version in the reply with the image's.
+    That read-back is the only confirmation a Capsule 2.0 ever gives: it
+    doesn't come back on USB after a successful flash.
 
   ==============================================================================
 */
