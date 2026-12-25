@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One stub for every external tool release-mac.sh and macos-release.sh call
-# (each other file here is a symlink to it). It logs "<tool> <args>" to
-# $FAKE_STATE/log and behaves as the FAKE_* variables set by
-# release_mac_tests.sh say.
+# One stub for every external tool release-mac.sh, macos-release.sh and
+# cloud-setup.sh call (each other file here is a symlink to it). It logs
+# "<tool> <args>" to $FAKE_STATE/log and behaves as the FAKE_* variables set
+# by release_mac_tests.sh and cloud_setup_tests.sh say.
 set -u
 tool="$(basename "$0")"
 echo "$tool $*" >>"$FAKE_STATE/log"
@@ -73,5 +73,31 @@ case "$tool" in
   lipo) echo "x86_64 arm64" ;;
   xcodebuild) echo "Xcode 26.6" ;;
   pkgutil) ;;
+  # --- cloud-setup.sh ---
+  sudo) "$@" ;;
+  dpkg) # dpkg -s <package>: installed if $FAKE_STATE/installed lists it
+    grep -qxF -- "$2" "$FAKE_STATE/installed" 2>/dev/null || exit 1
+    echo "Status: install ok installed" ;;
+  apt-get)
+    [ -z "${FAKE_APT_FAIL:-}" ] || { echo "E: Unable to fetch some archives" >&2; exit 100; }
+    if [ "$1" = "install" ]; then
+      shift
+      for p in "$@"; do case "$p" in -*) ;; *) echo "$p" >>"$FAKE_STATE/installed" ;; esac; done
+    fi ;;
+  uv) # uv tool install --force <package>[==<version>], into $UV_TOOL_BIN_DIR
+    [ -z "${FAKE_UV_FAIL:-}" ] || { echo "error: no route to the package index" >&2; exit 2; }
+    spec="$(last "$@")"
+    name="${spec%%==*}"
+    [ "$name" != "shellcheck-py" ] || name=shellcheck
+    printf '#!/bin/sh\necho "%s version %s"\n' "$name" "${spec#*==}" >"$UV_TOOL_BIN_DIR/$name"
+    chmod +x "$UV_TOOL_BIN_DIR/$name" ;;
+  curl)
+    [ -z "${FAKE_CURL_FAIL:-}" ] || exit 28
+    out=""
+    while [ $# -gt 0 ]; do
+      case "$1" in -o) out="$2"; shift ;; esac
+      shift
+    done
+    echo "# standards" >"$out" ;;
   *) echo "fake: no stub for $tool" >&2; exit 1 ;;
 esac

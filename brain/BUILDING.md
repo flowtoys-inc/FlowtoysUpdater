@@ -86,7 +86,7 @@ ctest --test-dir build --output-on-failure
 
 Pass `-DFLOWTOYS_BUILD_TESTS=OFF` at configure time to skip the test target entirely.
 
-CTest also runs `Tests/scripts/release_mac_tests.sh` (not on Windows), the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too: `gh`, `codesign`, `xcrun`, `cmake` and the rest are stubs (`Tests/scripts/stubs/fake`, which logs every call), and GitHub is a local bare repo. Run them with `TEST_BASH=/bin/bash` to check macOS's bash 3.2 too.
+CTest also runs `Tests/scripts/cloud_setup_tests.sh` (not on Windows), the bash tests for `scripts/cloud-setup.sh` ([cloud-sessions.md](cloud-sessions.md)), and `Tests/scripts/release_mac_tests.sh`, the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too: `gh`, `codesign`, `xcrun`, `cmake` and the rest are stubs (`Tests/scripts/stubs/fake`, which logs every call), and GitHub is a local bare repo. Run them with `TEST_BASH=/bin/bash` to check macOS's bash 3.2 too.
 
 ### Launch smoke test
 
@@ -106,7 +106,7 @@ build/FlowtoysUpdater_artefacts/Release/FlowtoysUpdater.app/Contents/MacOS/Flowt
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DFLOWTOYS_WARNINGS_AS_ERRORS=ON
 ```
 
-It is off by default so a newer compiler's new warnings never break a user's build. Deprecations inside JUCE that a new macOS SDK introduces, and GCC's `maybe-uninitialized`, stay warnings even with it on.
+It is off by default so a newer compiler's new warnings never break a user's build. Deprecations inside JUCE that a new macOS SDK introduces, GCC's `maybe-uninitialized`, and on GCC 13 only (Ubuntu 24.04) its `dangling-reference`, which fires falsely inside JUCE, stay warnings even with it on.
 
 Code is formatted with clang-format, using the committed `.clang-format` (tabs, Allman braces) at the version CI pins:
 
@@ -115,7 +115,7 @@ uvx clang-format@23.1.3 -i Source/*.cpp Source/*.h Tests/*.cpp Tests/*.h    # or
 ```
 
 CI fails the `clang-format` job if a file would change.
-The same job runs `shellcheck -x scripts/*.sh Tests/scripts/*.sh Tests/scripts/stubs/fake` on the release scripts.
+The same job runs `shellcheck -x scripts/*.sh Tests/scripts/*.sh Tests/scripts/stubs/fake` on the scripts.
 
 ## Build options / conventions
 
