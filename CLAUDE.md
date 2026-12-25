@@ -32,6 +32,10 @@ If only Command Line Tools are selected on the machine, prefix with
 - `master` is the only long-lived branch (the old `modernize` integration branch was merged in for 1.2.0 and retired). All work lands via squash-merged PRs from feature branches into `master`.
 - GitHub Actions are pinned to commit SHAs (version in a trailing comment); dependabot maintains pins + submodules.
 
+## Cloud sessions
+
+In a Claude Code cloud session, `scripts/cloud-setup.sh` (the environment's setup script, and the `SessionStart` hook in `.claude/settings.json`) installs what the Linux checks need; [`brain/cloud-sessions.md`](brain/cloud-sessions.md) has the environment settings and the limits. It reads the apt packages and the clang-format pin from `.github/workflows/build.yml`: when you change either there, update the script's `FALLBACK_*` copy too (a test fails until you do). A green build in a cloud session is GCC 13 on Ubuntu 24.04, which no CI leg uses, so it never replaces CI.
+
 ## Session titles
 
 Title each Claude session by its task's state, so the sidebar shows where every task stands, and retitle the session whenever the state changes:

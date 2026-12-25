@@ -126,6 +126,13 @@ function(flowtoys_enable_warnings target)
         if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
             target_compile_options(${target} PRIVATE -Wno-error=maybe-uninitialized)
         endif()
+        # GCC 13 (Ubuntu 24.04, which CI doesn't build on) reports a false
+        # dangling reference inside JUCE's LookAndFeel_V2. CI's compilers (GCC 11
+        # and 15) build it clean. Non-fatal on 13 only, so the
+        # CI compilers keep it fatal for our own code.
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION MATCHES "^13\\.")
+            target_compile_options(${target} PRIVATE -Wno-error=dangling-reference)
+        endif()
     endif()
 endfunction()
 flowtoys_enable_warnings(FlowtoysUpdater)
