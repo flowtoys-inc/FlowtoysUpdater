@@ -36,13 +36,21 @@ From the release after 1.2.1, the app mirrors firmware from the web updater's ca
     { "file": "flowOS 2.10-spin17-e.fwimg", "size": 66230, "sha256": "<lowercase hex>",
       "vid": 61703, "pid": 4097, "hw_rev": 1280, "fw_rev": 522, "fw_ident": "flowOS/spin17", "…": "…" } ] }
   ```
-  The app reads only `file`, `size` and `sha256` and ignores other keys. Anything but `schema: 1`, a
+  The app needs `file`, `size` and `sha256`. `--list-firmware` also shows `pid`, `hw_rev` and `fw_rev` if
+  they are there. Other keys are ignored. Anything but `schema: 1`, a
   file name that isn't a plain `*.fwimg` name in one path segment, or a missing size or sha256
   rejects the whole index; the app then uses its local cache.
 - **Files**: `GET https://updater.flowtoys.com/firmware/<encodeURIComponent(file)>`. Names are
   immutable, so a cached file with the index's size and sha256 is current; any other cached or
   downloaded file is deleted and fetched again.
 - There is no `clear` flag any more.
+- **Linux** needs curl support in the build (`NEEDS_CURL` in `CMakeLists.txt`), because JUCE has no HTTPS
+  there without it. The 1.3.0 and 1.4.0 Linux builds lacked it, so they can't download firmware or updates.
+  `CliHid.cpp` now refuses to compile without it. libcurl is opened at run time, and JUCE crashes if it is
+  missing, so anything that makes a request checks `Network::isAvailable()` (`Source/Network.h`) first.
+
+The window mirrors every file. The command line downloads only the one asked for
+([COMMAND-LINE.md](COMMAND-LINE.md)).
 
 **1.2.1 and older** read `http://flow-toys.com/fusion/firmwares.php`
 (`{"files": [...], "clear": false}`) and `/fusion/firmwares/<name>` over plain HTTP. Those URLs are

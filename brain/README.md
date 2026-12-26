@@ -18,6 +18,7 @@ also updates itself.
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The five-screen wizard, the three singletons (`PropManager`, `FirmwareManager`, `AppUpdater`), threads and `QueuedNotifier`, repo layout. |
 | [`HID-PROTOCOL.md`](HID-PROTOCOL.md) | USB VID/PIDs, 64-byte HID framing, bootloader commands and responses, hardware revisions, the per-prop flash sequence and failure behavior. **Frozen**: fielded bootloaders depend on it. |
 | [`FIRMWARE-FORMAT.md`](FIRMWARE-FORMAT.md) | The `.fwimg` ZIP (`data` + `meta` JSON), the `firmwares.php` server index, the local cache. |
+| [`COMMAND-LINE.md`](COMMAND-LINE.md) | Updating firmware from the command line on macOS, Windows and Linux: the steps, listing firmware, where files are saved, refusals and exit codes. |
 | [`BUILDING.md`](BUILDING.md) | Prerequisites and build commands for macOS, Windows and Linux, the udev rule, tests, warnings and formatting. |
 | [`SELF-UPDATE.md`](SELF-UPDATE.md) | What the in-app updater reads: the artifact naming contract and the `update.json` schema. |
 | [`cloud-sessions.md`](cloud-sessions.md) | Claude Code cloud sessions: the environment settings, how `scripts/cloud-setup.sh` gets a session ready for the Linux checks, and what a session can't do. |
@@ -33,8 +34,9 @@ also updates itself.
 | Touch the flash state machine | [HID-PROTOCOL](HID-PROTOCOL.md#flash-sequence-per-prop-one-thread-each) | `Source/PropSession.cpp` (`runFlash`, erase sizes in `PropSession.h` `eraseSizeFor`), `Source/PropTransport.h` (the seam), `Source/HidTransport.h`, `Source/Prop.cpp` (thread + events), `Source/FlashOutcome.h` (post-flash read-back verdict and end-screen text), `Tests/PropSessionTests.cpp` + `Tests/FakeBootloader.h`, `Tests/FlashOutcomeTests.cpp` |
 | Change hardware-revision compatibility rules | [HID-PROTOCOL](HID-PROTOCOL.md#hardware-revisions), [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/VersionUtils.h`, `Tests/FirmwareImageTests.cpp` |
 | Parse `.fwimg` / change firmware download or cache | [FIRMWARE-FORMAT](FIRMWARE-FORMAT.md) | `Source/FirmwareImage.h`, `Source/FirmwareFile.h` (load + cache-only delete), `Source/FirmwareManager.cpp`, `Source/FirmwareManager.h:82` (`remoteHost`) |
-| Change the self-updater | [SELF-UPDATE](SELF-UPDATE.md) | `Source/AppUpdater.cpp`, `Source/UpdateManifest.h` (URLs, download check), `Tests/UpdateManifestTests.cpp` |
-| Change the command line (`--list`, `--flash`) | [ARCHITECTURE](ARCHITECTURE.md#headless-mode) | `Source/Cli.{h,cpp}`, `Source/CliHid.cpp`, `Source/Main.cpp`, `Tests/CliTests.cpp`, `Launch smoke test` in `.github/workflows/build.yml` |
+| Change the self-updater | [SELF-UPDATE](SELF-UPDATE.md) | `Source/AppUpdater.cpp`, `Source/UpdateManifest.h` (URLs, download check), `Source/UnzippedApp.h` (copy a zip update into place), `Tests/UpdateManifestTests.cpp`, `Tests/UnzippedAppTests.cpp` |
+| Change the command line (`--list`, `--list-firmware`, `--flash`) | [COMMAND-LINE](COMMAND-LINE.md), [ARCHITECTURE](ARCHITECTURE.md#headless-mode) | `Source/Cli.{h,cpp}`, `Source/CliFirmware.{h,cpp}` (list and download firmware), `Source/CliHid.cpp`, `Source/Main.cpp`, `Tests/CliTests.cpp`, `Tests/CliFirmwareTests.cpp`, `Launch smoke test` in `.github/workflows/build.yml` |
+| Make a network request, or stop one when the app quits | [ARCHITECTURE](ARCHITECTURE.md#threads-and-events) | `Source/Network.h`, `Tests/no_libcurl.c` |
 | Fix cross-thread UI updates | [ARCHITECTURE](ARCHITECTURE.md#threads-and-events) | `Source/QueuedNotifier.h` |
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |
 | Change CI | [BUILDING](BUILDING.md#build-options--conventions) | `.github/workflows/build.yml`, `pr-checks.yml` |

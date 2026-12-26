@@ -27,6 +27,11 @@ struct Entry
 	juce::String file;   // .fwimg file name, one path segment
 	juce::int64 size;    // bytes
 	juce::String sha256; // of the whole file, lowercase hex
+
+	// Only shown by --list-firmware. Optional: 0 if the index lacks them.
+	int pid = 0;
+	int hwRev = 0;
+	int fwRev = 0;
 };
 
 struct ParseResult
@@ -102,7 +107,8 @@ inline ParseResult parseIndex(const juce::String& json)
 			return r;
 		}
 
-		r.entries.add({file.toString(), (juce::int64)size, sha.toString()});
+		r.entries.add({file.toString(), (juce::int64)size, sha.toString(),
+					   (int)e.getProperty("pid", 0), (int)e.getProperty("hw_rev", 0), (int)e.getProperty("fw_rev", 0)});
 	}
 
 	r.ok = true;

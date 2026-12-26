@@ -18,6 +18,9 @@ target_sources(FlowtoysUpdaterTests PRIVATE
     ${CMAKE_SOURCE_DIR}/Source/PropSession.cpp
     CliTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/Cli.cpp
+    CliFirmwareTests.cpp
+    UnzippedAppTests.cpp
+    ${CMAKE_SOURCE_DIR}/Source/CliFirmware.cpp
     FirmwareCatalogTests.cpp
     UpdateManifestTests.cpp
     FirmwareFileTests.cpp
@@ -28,6 +31,7 @@ target_include_directories(FlowtoysUpdaterTests PRIVATE ${CMAKE_SOURCE_DIR}/Sour
 target_link_libraries(FlowtoysUpdaterTests PRIVATE
     Catch2::Catch2WithMain
     juce::juce_core
+    juce::juce_cryptography
     juce::juce_graphics  # RevisionWarningTests draws into an Image
     juce::juce_recommended_config_flags)
 
@@ -37,6 +41,15 @@ list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
 include(CTest)
 include(Catch)
 catch_discover_tests(FlowtoysUpdaterTests)
+
+# Without libcurl the app must report a failed download (exit 4), not crash.
+# Runs the built app; it never reaches the network.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_library(no_libcurl MODULE no_libcurl.c)
+    target_link_libraries(no_libcurl PRIVATE ${CMAKE_DL_LIBS})
+    add_test(NAME no_libcurl
+             COMMAND sh -c "LD_PRELOAD=$<TARGET_FILE:no_libcurl> $<TARGET_FILE:FlowtoysUpdater> --list-firmware; test $? -eq 4")
+endif()
 
 # The release scripts' checks (scripts/release-mac.sh, scripts/macos-release.sh)
 # and the cloud session setup's (scripts/cloud-setup.sh), run against stubbed
