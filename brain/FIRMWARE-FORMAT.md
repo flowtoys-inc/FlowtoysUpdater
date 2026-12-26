@@ -46,7 +46,8 @@ From the release after 1.2.1, the app mirrors firmware from the web updater's ca
 - There is no `clear` flag any more.
 - **Linux** needs curl support in the build (`NEEDS_CURL` in `CMakeLists.txt`), because JUCE has no HTTPS
   there without it. The 1.3.0 and 1.4.0 Linux builds lacked it, so they can't download firmware or updates.
-  `CliHid.cpp` now refuses to compile without it.
+  `CliHid.cpp` now refuses to compile without it. libcurl is opened at run time, and JUCE crashes if it is
+  missing, so anything that makes a request checks `Network::isAvailable()` (`Source/Network.h`) first.
 
 The window mirrors every file. The command line downloads only the one asked for
 ([COMMAND-LINE.md](COMMAND-LINE.md)).

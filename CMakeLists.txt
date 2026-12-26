@@ -93,7 +93,8 @@ target_include_directories(FlowtoysUpdater PRIVATE ThirdParty/hidapi/hidapi)
 target_compile_definitions(FlowtoysUpdater PRIVATE
     JUCE_WEB_BROWSER=0
     # Linux: open libcurl when it is first used, so the app still starts (and
-    # flashes local files) on a system without it.
+    # flashes local files) on a system without it. Source/Network.h checks
+    # that it is there first, because JUCE doesn't.
     JUCE_LOAD_CURL_SYMBOLS_LAZILY=1
     # FirmwareChooserScreen uses synchronous FileChooser / AlertWindow.
     JUCE_MODAL_LOOPS_PERMITTED=1

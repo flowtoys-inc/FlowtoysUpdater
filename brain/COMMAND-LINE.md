@@ -10,8 +10,8 @@ has the full steps for macOS, Windows and Linux. How it works inside is in
 | `--list` | Lists the connected props, not firmware. | 1.3.0 |
 | `--flash <file.fwimg>` | Updates every connected prop the file is for. | 1.3.0 |
 | `--force` | With `--flash`: accepts firmware for another hardware revision. | 1.3.0 |
-| `--list-firmware` | Lists the firmware on flowtoys' server. | the release after 1.4.0 |
-| `--flash <name>` | The same as `--flash` with a file, but downloads that one firmware first if there is no current saved copy. | the release after 1.4.0 |
+| `--list-firmware` | Lists the firmware on flowtoys' server. | 1.4.1 |
+| `--flash <name>` | The same as `--flash` with a file, but downloads that one firmware first if there is no current saved copy. | 1.4.1 |
 | `--help` | Prints the options and exit codes. | 1.3.0 |
 
 ## Update a prop
@@ -62,7 +62,8 @@ chmod +x FlowtoysUpdater
 ```
 
 Linux needs the [udev rule](BUILDING.md#udev-rule-device-access-without-root) to reach a prop without root,
-and libcurl (Debian/Ubuntu: `libcurl4`) to list or download firmware.
+and libcurl (Debian/Ubuntu: `libcurl4`) to list or download firmware. Without libcurl it still updates props
+from local files.
 
 ### 3. Finish
 
@@ -73,8 +74,8 @@ fails, unplug the prop, plug it back in and run the command again.
 ## On 1.3.0 and 1.4.0
 
 `--list-firmware` and downloading by name don't exist there, and `--flash` takes only a file. On macOS and
-Windows, open the app once while online: it saves every firmware file in [this folder](#saved-firmware).
-Then quit it and pass the file:
+Windows, open the app while online and wait until your file is in [this folder](#saved-firmware). The first
+time, the app downloads every firmware file, which can take a few minutes. Then quit it and pass the file:
 
 ```bash
 /Applications/FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater --flash ~/Library/FlowtoysFirmwares/"flowOS 2.12-capsule-e.fwimg"
@@ -139,7 +140,7 @@ Nothing is written to any prop when the output starts with `refused:`.
 | 1 | At least one prop failed to update |
 | 2 | Bad arguments, not a firmware file, or no firmware with that name |
 | 3 | Refused, nothing was updated |
-| 4 | The firmware list or file could not be downloaded (after 1.4.0) |
+| 4 | The firmware list or file could not be downloaded (since 1.4.1) |
 
 ## Checked on real props
 

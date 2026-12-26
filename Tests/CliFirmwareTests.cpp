@@ -220,4 +220,5 @@ TEST_CASE("cli --flash: offline, a saved copy is used and anything else fails")
 
 	CHECK(s.resolve(clubF) == nullptr);
 	CHECK(s.exitCode == Cli::DownloadFailed);
+	CHECK(s.printed("no file named " + clubF + " here")); //it may be a mistyped local file
 }

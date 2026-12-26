@@ -55,6 +55,11 @@ Pure logic shared by these (version comparison, download filenames, `.fwimg` par
 
 Threads: the JUCE message thread (UI + the 10 Hz device poll), one `FirmwareManager` thread, one `AppUpdater` thread, one thread per `Prop` while flashing, plus JUCE `DownloadTask` and hidapi-internal threads.
 
+Quitting while a request is running: the `FirmwareManager` and `AppUpdater` destructors wait for their thread
+with `Network::waitForWorker` (`Source/Network.h`), which ends the process if a stalled request takes over 10 s.
+Destroying either one under its running thread corrupts memory. Before 1.4.1, quitting during the first
+firmware download crashed that way (seen on Linux, 2026-12-26).
+
 Cross-thread UI notification goes through `QueuedNotifier<T>` (`Source/QueuedNotifier.h`), a FIFO + `AsyncUpdater` event bus: background threads post event objects, listeners receive them on the message thread. Screens subscribe to the managers' notifiers and repaint on events.
 
 Firmware is shared as `std::shared_ptr<Firmware>`, so the hourly refresh can't free a firmware the UI or a flash thread still holds (#9). HID reads time out after 1 s and enumerated handles are closed (#10). The 10 Hz `hid_enumerate` still runs on the message thread.

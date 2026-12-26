@@ -36,7 +36,7 @@ FlowtoysUpdater --flash "flowOS 2.12-capsule-e.fwimg"   # the same, downloading 
 
 On macOS the executable is `FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater`. `--flash` only flashes props in their bootloader (a Vision in normal mode is rebooted into it, as in the app). It refuses a firmware made for a different hardware revision unless you add `--force`. Exit codes: 0 ok, 1 a flash failed, 2 bad arguments or image, 3 refused, 4 download failed. `--help` lists everything.
 
-`--list-firmware` and downloading by name come after 1.4.0. Full steps for macOS, Windows and Linux: [brain/COMMAND-LINE.md](brain/COMMAND-LINE.md).
+`--list-firmware` and downloading by name need 1.4.1 or later. Full steps for macOS, Windows and Linux: [brain/COMMAND-LINE.md](brain/COMMAND-LINE.md).
 
 ## Building from source
 

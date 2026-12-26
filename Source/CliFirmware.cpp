@@ -88,6 +88,7 @@ std::unique_ptr<FirmwareImage> resolve(const String& argument, const File& worki
 				print("using the saved copy of " + name);
 				return image;
 			}
+		print("there is no file named " + name + " here, and no saved copy to use");
 		exitCode = Cli::DownloadFailed;
 		return nullptr;
 	}

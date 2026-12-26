@@ -9,6 +9,7 @@
 #include "CliHid.h"
 #include "CliFirmware.h"
 #include "HidTransport.h"
+#include "Network.h"
 #include "PropSession.h"
 #include "hidapi.h"
 #include <iostream>
@@ -108,6 +109,12 @@ void rebootAppModeVisions()
 
 bool fetchUrl(const String& url, MemoryBlock& out)
 {
+	if (!Network::isAvailable())
+	{
+		printLine("downloading needs libcurl, which isn't installed (Debian/Ubuntu: libcurl4)");
+		return false;
+	}
+
 	int statusCode = 0;
 	auto stream = URL(url).createInputStream(URL::InputStreamOptions(URL::ParameterHandling::inAddress)
 												 .withConnectionTimeoutMs(10000)
