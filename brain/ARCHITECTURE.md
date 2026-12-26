@@ -25,12 +25,18 @@ and `isHardwareRevCompatibleWithAll`, built on `isHardwareRevCompatible`, the on
 
 ## Headless mode
 
-Given any `--` option, `Main.cpp` runs the command line instead of the wizard: no window, no singletons, no
-network, and the process exits with the command's code. `Source/Cli.{h,cpp}` parses the arguments and runs
+Given any `--` option, `Main.cpp` runs the command line instead of the wizard: no window, no
+singletons, and the process exits with the command's code. `Source/Cli.{h,cpp}` parses the arguments and runs
 `--list` / `--flash` on already-opened `PropTransport`s, so it depends on `juce_core` only and is unit-tested
 against `Tests/FakeBootloader.h` (`Tests/CliTests.cpp`). `Source/CliHid.cpp` finds and opens the real props
 over hidapi and prints to stdout. On Windows the app is a GUI-subsystem exe; `Source/WinConsole.cpp`
 attaches it to the calling console when stdout isn't already redirected.
+
+`Source/CliFirmware.{h,cpp}` finds the firmware: `--list-firmware` prints the server's catalog, and `--flash`
+takes a local file or a catalog name. For a name it downloads only that file, checks it against the catalog's
+size and sha256, and saves it in `FirmwareManager`'s cache folder. These are the only commands that use the
+network. `CliHid.cpp` passes the HTTPS request in as a function, so `Tests/CliFirmwareTests.cpp` runs against
+an in-memory server. The user's side is in [COMMAND-LINE.md](COMMAND-LINE.md).
 
 `--flash` keeps the wizard's safety rules: only props of the image's `usb_pid`, props that need different
 firmware are refused together even with `--force` (Capsule C+D may mix, as on the connect screen), a revision mismatch is refused unless `--force` (the wizard's "Are you SURE?" override),

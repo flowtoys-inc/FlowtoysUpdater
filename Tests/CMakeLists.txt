@@ -18,6 +18,8 @@ target_sources(FlowtoysUpdaterTests PRIVATE
     ${CMAKE_SOURCE_DIR}/Source/PropSession.cpp
     CliTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/Cli.cpp
+    CliFirmwareTests.cpp
+    ${CMAKE_SOURCE_DIR}/Source/CliFirmware.cpp
     FirmwareCatalogTests.cpp
     UpdateManifestTests.cpp
     FirmwareFileTests.cpp
@@ -28,6 +30,7 @@ target_include_directories(FlowtoysUpdaterTests PRIVATE ${CMAKE_SOURCE_DIR}/Sour
 target_link_libraries(FlowtoysUpdaterTests PRIVATE
     Catch2::Catch2WithMain
     juce::juce_core
+    juce::juce_cryptography
     juce::juce_graphics  # RevisionWarningTests draws into an Image
     juce::juce_recommended_config_flags)
 

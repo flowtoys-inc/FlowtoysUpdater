@@ -29,10 +29,14 @@ The same app runs without a window when given an option, for support, scripting 
 ```bash
 FlowtoysUpdater --version                 # print the version
 FlowtoysUpdater --list                    # list connected props, with hardware and firmware revisions
+FlowtoysUpdater --list-firmware           # list the firmware on flowtoys' server
 FlowtoysUpdater --flash firmware.fwimg    # flash every connected prop of the image's type
+FlowtoysUpdater --flash "flowOS 2.12-capsule-e.fwimg"   # the same, downloading that firmware if needed
 ```
 
-On macOS the executable is `FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater`. `--flash` only flashes props in their bootloader (a Vision in normal mode is rebooted into it, as in the app). It refuses a firmware made for a different hardware revision unless you add `--force`. Exit codes: 0 ok, 1 a flash failed, 2 bad arguments or image, 3 refused. `--help` lists everything.
+On macOS the executable is `FlowtoysUpdater.app/Contents/MacOS/FlowtoysUpdater`. `--flash` only flashes props in their bootloader (a Vision in normal mode is rebooted into it, as in the app). It refuses a firmware made for a different hardware revision unless you add `--force`. Exit codes: 0 ok, 1 a flash failed, 2 bad arguments or image, 3 refused, 4 download failed. `--help` lists everything.
+
+`--list-firmware` and downloading by name come after 1.4.0. Full steps for macOS, Windows and Linux: [brain/COMMAND-LINE.md](brain/COMMAND-LINE.md).
 
 ## Building from source
 
@@ -49,6 +53,7 @@ The app lands in `build/FlowtoysUpdater_artefacts/Release/`. Full per-platform i
 
 | Document | Contents |
 |---|---|
+| [brain/COMMAND-LINE.md](brain/COMMAND-LINE.md) | Updating firmware from the command line, on every platform |
 | [brain/BUILDING.md](brain/BUILDING.md) | Build prerequisites and commands per platform, running the tests |
 | [brain/ARCHITECTURE.md](brain/ARCHITECTURE.md) | How the app is put together: screens, managers, threads |
 | [brain/HID-PROTOCOL.md](brain/HID-PROTOCOL.md) | The USB HID bootloader protocol used to flash props |
