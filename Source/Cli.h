@@ -36,6 +36,7 @@ enum class Command
 	Help,
 	Version,
 	List,
+	ListFirmware,
 	Flash
 };
 
@@ -43,15 +44,16 @@ enum class Command
 enum ExitCode
 {
 	Ok = 0,
-	FlashFailed = 1, // at least one prop failed to flash
-	UsageError = 2,  // bad arguments or an unreadable image
-	Refused = 3      // nothing flashed: no matching prop, or a safety rule said no
+	FlashFailed = 1,   // at least one prop failed to flash
+	UsageError = 2,    // bad arguments or an unreadable image
+	Refused = 3,       // nothing flashed: no matching prop, or a safety rule said no
+	DownloadFailed = 4 // the firmware list or file could not be downloaded
 };
 
 struct Options
 {
 	Command command = Command::None;
-	juce::String imagePath; // --flash <file.fwimg>
+	juce::String imagePath; // --flash <file.fwimg>, a file or a name on the firmware server
 	bool force = false;     // --force: flash despite a hardware-revision mismatch
 	juce::String error;     // set when command is Help because the arguments were bad
 };

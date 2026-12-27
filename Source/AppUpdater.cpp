@@ -1,4 +1,6 @@
 #include "AppUpdater.h"
+#include "Network.h"
+#include "UnzippedApp.h"
 #include "VersionUtils.h"
 /*
   ==============================================================================
@@ -30,8 +32,7 @@ juce_ImplementSingleton(AppUpdater)
 AppUpdater::~AppUpdater()
 {
 	queuedNotifier.cancelPendingUpdate();
-	signalThreadShouldExit();
-	waitForThreadToExit(1000);
+	Network::waitForWorker(*this);
 }
 
 void AppUpdater::setURLs(URL _updateURL, String _downloadURLBase, String _filePrefix)
@@ -109,6 +110,8 @@ void AppUpdater::run()
 
 	StringPairArray responseHeaders;
 	int statusCode = 0;
+	if (!Network::isAvailable()) return;
+
 	std::unique_ptr<InputStream> stream(updateURL.createInputStream(URL::InputStreamOptions(URL::ParameterHandling::inAddress)
 																		.withConnectionTimeoutMs(2000)
 																		.withResponseHeaders(&responseHeaders)
@@ -246,19 +249,19 @@ void AppUpdater::finished([[maybe_unused]] URL::DownloadTask *task, bool success
 		File td = f.getParentDirectory();
 		ZipFile zip(f);
 		zip.uncompressTo(td);
-		Array<File> filesToCopy;
-
 		appFile.moveFileTo(td.getNonexistentChildFile("oldApp", appFile.getFileExtension()));
 
 
 		DBG("Move to " << appDir.getFullPathName());
-		for (int i = 0; i < zip.getNumEntries(); i++)
-		{
-			File zf = td.getChildFile(zip.getEntry(i)->filename);
-			DBG("File exists : " << (int)f.exists());
-			zf.copyFileTo(appDir.getChildFile(zip.getEntry(i)->filename));
-			//DBG("Move result for " << zf.getFileName() << " = " << (int)result);
-		}
+#if JUCE_MAC
+		const String executable = ProjectInfo::projectName + String(".app/Contents/MacOS/") + ProjectInfo::projectName;
+#elif JUCE_WINDOWS
+		const String executable = ProjectInfo::projectName + String(".exe");
+#else
+		const String executable = ProjectInfo::projectName;
+		appFile = appDir.getChildFile(executable); //what to start below, even if the old one was renamed
+#endif
+		UnzippedApp::copyInto(zip, td, appDir, executable);
 
 		File curAppFile = File::getSpecialLocation(File::currentApplicationFile);
 		File curAppDir = curAppFile.getParentDirectory();

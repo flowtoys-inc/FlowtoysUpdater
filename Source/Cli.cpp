@@ -39,10 +39,12 @@ Options parse(const StringArray& args)
 			c = Command::Version;
 		else if (a == "--list")
 			c = Command::List;
+		else if (a == "--list-firmware")
+			c = Command::ListFirmware;
 		else if (a == "--flash")
 		{
 			c = Command::Flash;
-			if (i + 1 >= args.size() || args[i + 1].startsWith("--")) return fail("--flash needs a .fwimg file");
+			if (i + 1 >= args.size() || args[i + 1].startsWith("--")) return fail("--flash needs a .fwimg file or a firmware name from --list-firmware");
 			o.imagePath = args[++i];
 		}
 		else if (a == "--force")
@@ -63,13 +65,16 @@ Options parse(const StringArray& args)
 
 String usage()
 {
-	return "usage: FlowtoysUpdater [--version | --list | --flash <file.fwimg> [--force] | --help]\n"
-		   "  --version   print the app version and exit\n"
-		   "  --list      list connected props and exit\n"
-		   "  --flash     flash every connected prop of the image's type that is in its bootloader\n"
-		   "  --force     flash even if a prop's hardware revision doesn't match the image\n"
+	return "usage: FlowtoysUpdater [--version | --list | --list-firmware | --flash <firmware> [--force] | --help]\n"
+		   "  --version         print the app version and exit\n"
+		   "  --list            list connected props and exit\n"
+		   "  --list-firmware   list the firmware on flowtoys' server and exit\n"
+		   "  --flash           flash every connected prop of the firmware's type that is in its bootloader.\n"
+		   "                    <firmware> is a .fwimg file, or a name from --list-firmware to download\n"
+		   "  --force           flash even if a prop's hardware revision doesn't match the firmware\n"
 		   "with no option, the app opens its window.\n"
-		   "exit codes: 0 ok, 1 a flash failed, 2 bad arguments or image, 3 refused (nothing flashed)";
+		   "exit codes: 0 ok, 1 a flash failed, 2 bad arguments or image, 3 refused (nothing flashed),\n"
+		   "4 firmware list or file could not be downloaded";
 }
 
 static String hwRevText(int hwRev)

@@ -109,6 +109,7 @@ TEST_CASE("cli: each command parses")
 {
 	CHECK(parse({"--version"}).command == Command::Version);
 	CHECK(parse({"--list"}).command == Command::List);
+	CHECK(parse({"--list-firmware"}).command == Command::ListFirmware);
 	CHECK(parse({"--help"}).command == Command::Help);
 	CHECK(parse({"--help"}).error.isEmpty());
 

@@ -42,3 +42,8 @@ The CMake project version, the git tag (`v<version>`), the CI artifact names and
 ```
 
 Keys are read in `AppUpdater::run()`; the `files` check runs in `AppUpdater::finished()` before anything is installed. A download with no `files` entry, or one that doesn't match, is refused, and the user gets the manual-download link. Clients after 1.2.1 fetch `update.json` and installers over HTTPS from `updater.flowtoys.com/fusion/`. 1.2.1 and older fetch the same files over plain HTTP from `flow-toys.com/fusion/` and check only that a download is at least 1 MB; that address is compiled into them, so it must keep serving.
+
+## Zip updates on Linux
+
+`juce::ZipFile` drops file modes, so `UnzippedApp::copyInto` makes the new executable runnable again. The 1.3.0
+and 1.4.0 Linux builds can't update themselves (no HTTPS), so their users download 1.4.1 or later by hand.

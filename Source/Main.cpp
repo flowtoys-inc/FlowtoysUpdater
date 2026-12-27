@@ -30,8 +30,8 @@ public:
 	//==============================================================================
 	void initialise(const String& /*commandLine*/) override
 	{
-		// Headless mode (--version, --list, --flash): no window, no
-		// singletons, no network; exit with the command's code.
+		// Headless mode (--version, --list, --flash, ...): no window, no
+		// singletons; exit with the command's code.
 		Cli::Options cli = Cli::parse(getCommandLineParameterArray());
 		if (cli.command != Cli::Command::None)
 		{

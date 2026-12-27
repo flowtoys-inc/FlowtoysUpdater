@@ -7,12 +7,20 @@
 */
 
 #include "CliHid.h"
+#include "CliFirmware.h"
 #include "HidTransport.h"
+#include "Network.h"
 #include "PropSession.h"
 #include "hidapi.h"
 #include <iostream>
 
 using namespace juce;
+
+//Without curl, JUCE on Linux speaks plain HTTP only, so every firmware and
+//update download fails, in the wizard too. CMakeLists.txt: NEEDS_CURL.
+#if (JUCE_LINUX || JUCE_BSD) && !JUCE_USE_CURL
+#error "build with NEEDS_CURL: the firmware server is HTTPS only"
+#endif
 
 namespace
 {
@@ -99,16 +107,30 @@ void rebootAppModeVisions()
 	Thread::sleep(500); //let the bootloader finish enumerating
 }
 
+bool fetchUrl(const String& url, MemoryBlock& out)
+{
+	if (!Network::isAvailable())
+	{
+		printLine("downloading needs libcurl, which isn't installed (Debian/Ubuntu: libcurl4)");
+		return false;
+	}
+
+	int statusCode = 0;
+	auto stream = URL(url).createInputStream(URL::InputStreamOptions(URL::ParameterHandling::inAddress)
+												 .withConnectionTimeoutMs(10000)
+												 .withStatusCode(&statusCode));
+	if (stream == nullptr || statusCode != 200) return false;
+	stream->readIntoMemoryBlock(out);
+	return true;
+}
+
 int flashFile(const Cli::Options& o)
 {
-	File f = File::getCurrentWorkingDirectory().getChildFile(o.imagePath);
-	FileInputStream in(f);
-	std::unique_ptr<FirmwareImage> image = in.openedOk() ? FirmwareImage::parse(in, DATA_PACKET_MAX_LENGTH) : nullptr;
-	if (image == nullptr)
-	{
-		printLine("cannot read " + f.getFullPathName() + " as a .fwimg firmware image");
-		return Cli::UsageError;
-	}
+	//The wizard's cache folder (FirmwareManager), so either one can use what the other saved.
+	const File cacheFolder = File::getSpecialLocation(File::userApplicationDataDirectory).getChildFile("FlowtoysFirmwares");
+	int exitCode = Cli::Ok;
+	auto image = CliFirmware::resolve(o.imagePath, File::getCurrentWorkingDirectory(), cacheFolder, fetchUrl, printLine, exitCode);
+	if (image == nullptr) return exitCode;
 
 	if (image->pid == productIds[CLUB]) rebootAppModeVisions();
 
@@ -141,6 +163,8 @@ int run(const Cli::Options& o, const String& appName, const String& version)
 			std::vector<Cli::FoundProp> props = findProps();
 			return Cli::list(props, printLine);
 		}
+
+		case Cli::Command::ListFirmware: return CliFirmware::list(fetchUrl, printLine);
 
 		case Cli::Command::Flash: return flashFile(o);
 

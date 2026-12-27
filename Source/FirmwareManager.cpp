@@ -9,6 +9,7 @@
 */
 
 #include "FirmwareManager.h"
+#include "Network.h"
 
 juce_ImplementSingleton(FirmwareManager)
 
@@ -28,8 +29,12 @@ juce_ImplementSingleton(FirmwareManager)
 
 FirmwareManager::~FirmwareManager()
 {
-	signalThreadShouldExit();
-	waitForThreadToExit(3000);
+	stopTimer(); //or it could start the thread again
+	Network::waitForWorker(*this);
+
+	//Downloads call back into this object, so end them before any member goes.
+	OwnedArray<URL::DownloadTask> running;
+	running.swapWith(tasks);
 }
 
 void FirmwareManager::initLoad()
@@ -140,10 +145,12 @@ void FirmwareManager::run()
 	int statusCode = 0;
 
 	URL updateURL(FirmwareCatalog::indexUrl);
-	std::unique_ptr<InputStream> stream(updateURL.createInputStream(URL::InputStreamOptions(URL::ParameterHandling::inAddress)
-																		.withConnectionTimeoutMs(2000)
-																		.withResponseHeaders(&responseHeaders)
-																		.withStatusCode(&statusCode)));
+	std::unique_ptr<InputStream> stream;
+	if (Network::isAvailable())
+		stream = updateURL.createInputStream(URL::InputStreamOptions(URL::ParameterHandling::inAddress)
+												 .withConnectionTimeoutMs(2000)
+												 .withResponseHeaders(&responseHeaders)
+												 .withStatusCode(&statusCode));
 	//Enforced on every platform (was Windows-only, #22): a captive portal or
 	//error page must not reach the JSON parser. A dead connection arrives
 	//here as statusCode 0 and takes the same errored + local-cache path.
@@ -174,6 +181,8 @@ void FirmwareManager::run()
 
 	for (const auto &entry : catalog.entries)
 	{
+		if (threadShouldExit()) return; //the app is quitting
+
 		File f = firmwareFolder.getChildFile(entry.file);
 
 		//Names are immutable in the catalog, so a cached file with the
