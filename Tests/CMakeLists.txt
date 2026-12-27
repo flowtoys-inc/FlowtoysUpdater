@@ -52,11 +52,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 # The release scripts' checks (scripts/release-mac.sh, scripts/macos-release.sh)
-# and the cloud session setup's (scripts/cloud-setup.sh), run against stubbed
-# tools. Bash only, so not on Windows.
+# and the session setup's (scripts/cloud-setup.sh, scripts/project-setup.sh),
+# run against stubbed tools or local repos. Bash only, so not on Windows.
 if(NOT WIN32)
     add_test(NAME release_mac_scripts
              COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/release_mac_tests.sh)
     add_test(NAME cloud_setup_script
              COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/cloud_setup_tests.sh)
+    add_test(NAME project_setup_script
+             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/project_setup_tests.sh)
 endif()

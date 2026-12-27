@@ -21,7 +21,7 @@ also updates itself.
 | [`COMMAND-LINE.md`](COMMAND-LINE.md) | Updating firmware from the command line on macOS, Windows and Linux: the steps, listing firmware, where files are saved, refusals and exit codes. |
 | [`BUILDING.md`](BUILDING.md) | Prerequisites and build commands for macOS, Windows and Linux, the udev rule, tests, warnings and formatting. |
 | [`SELF-UPDATE.md`](SELF-UPDATE.md) | What the in-app updater reads: the artifact naming contract and the `update.json` schema. |
-| [`cloud-sessions.md`](cloud-sessions.md) | Claude Code cloud sessions: the environment settings, how `scripts/cloud-setup.sh` gets a session ready for the Linux checks, and what a session can't do. |
+| [`cloud-sessions.md`](cloud-sessions.md) | Claude Code cloud sessions: the environment settings, how `scripts/cloud-setup.sh` gets a session ready for the Linux checks, what a session can't do, and what the same hook does on your own machine. |
 
 ---
 
@@ -41,7 +41,7 @@ also updates itself.
 | Build, format, run tests | [BUILDING](BUILDING.md) | `CMakeLists.txt`, `Tests/CMakeLists.txt`, `.clang-format` |
 | Change CI | [BUILDING](BUILDING.md#build-options--conventions) | `.github/workflows/build.yml`, `pr-checks.yml` |
 | Change the release build, packaging or signing steps | [BUILDING](BUILDING.md), [SELF-UPDATE](SELF-UPDATE.md#artifact-names) | `release-please-config.json`, `.github/workflows/release-please.yml`, `release.yml`, `scripts/macos-release.sh`, `scripts/release-mac.sh` (`--help`), `Tests/scripts/release_mac_tests.sh`, `install.iss` |
-| Change what a Claude Code cloud session installs, or its start hook | [cloud-sessions](cloud-sessions.md) | `scripts/cloud-setup.sh` (`--plan`), `.claude/settings.json`, `Tests/scripts/cloud_setup_tests.sh`, `Tests/scripts/stubs/fake` |
+| Change what a Claude Code session installs, or its start hook | [cloud-sessions](cloud-sessions.md) | `scripts/cloud-setup.sh` (`--plan`), `scripts/project-setup.sh`, `.claude/settings.json`, `Tests/scripts/cloud_setup_tests.sh`, `Tests/scripts/project_setup_tests.sh`, `Tests/scripts/stubs/fake` |
 | Change the help articles the app links to | Installed apps open these URLs: edit the articles in place, never delete them | `Source/ConnectPageText.h`, `Source/FirmwareChooserScreen.cpp` (help-article URLs) |
 | Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links, verbatim from Sean), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp`; the mixed-revision warning's look: `Source/RevisionWarning.h`, `Tests/RevisionWarningTests.cpp` |
 

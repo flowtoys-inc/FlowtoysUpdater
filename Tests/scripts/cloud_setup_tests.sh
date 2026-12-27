@@ -32,7 +32,7 @@ setup() {
   REPO="$T/work/FlowtoysUpdater"
   export FAKE_STATE="$T/state"
   mkdir -p "$FAKE_STATE" "$REPO/scripts" "$REPO/.github/workflows" "$T/home" "$T/bin" "$T/empty"
-  cp "$SRC/scripts/cloud-setup.sh" "$REPO/scripts/"
+  cp "$SRC/scripts/cloud-setup.sh" "$SRC/scripts/project-setup.sh" "$REPO/scripts/"
   printf 'cmake_minimum_required(VERSION 3.22)\nproject(FlowtoysUpdater VERSION 1.4.0 LANGUAGES C CXX)\n' >"$REPO/CMakeLists.txt"
   cat >"$REPO/.github/workflows/build.yml" <<'EOF'
 jobs:
@@ -224,6 +224,7 @@ test_failed_fetch_only_warns() {
 
 # --- how each mode ends ------------------------------------------------------
 
+# With no submodules there is no project step either (project_setup_tests.sh).
 test_session_off_cloud_does_nothing() {
   run_setup --session
   expect_status 0

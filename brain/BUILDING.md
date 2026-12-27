@@ -86,7 +86,7 @@ ctest --test-dir build --output-on-failure
 
 Pass `-DFLOWTOYS_BUILD_TESTS=OFF` at configure time to skip the test target entirely.
 
-CTest also runs `Tests/scripts/cloud_setup_tests.sh` (not on Windows), the bash tests for `scripts/cloud-setup.sh` ([cloud-sessions.md](cloud-sessions.md)), and `Tests/scripts/release_mac_tests.sh`, the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too: `gh`, `codesign`, `xcrun`, `cmake` and the rest are stubs (`Tests/scripts/stubs/fake`, which logs every call), and GitHub is a local bare repo. Run them with `TEST_BASH=/bin/bash` to check macOS's bash 3.2 too.
+CTest also runs `Tests/scripts/cloud_setup_tests.sh` (not on Windows), the bash tests for `scripts/cloud-setup.sh` ([cloud-sessions.md](cloud-sessions.md)), `Tests/scripts/project_setup_tests.sh`, the bash tests for `scripts/project-setup.sh` (its submodules are local repos), and `Tests/scripts/release_mac_tests.sh`, the bash tests for the release scripts in `scripts/`. They need only bash and git, and run alone too: `gh`, `codesign`, `xcrun`, `cmake` and the rest are stubs (`Tests/scripts/stubs/fake`, which logs every call), and GitHub is a local bare repo. Run them with `TEST_BASH=/bin/bash` to check macOS's bash 3.2 too.
 
 On Linux, CTest also runs the built app with libcurl hidden (`no_libcurl`, `Tests/no_libcurl.c`): `--list-firmware` must exit 4, not crash.
 
