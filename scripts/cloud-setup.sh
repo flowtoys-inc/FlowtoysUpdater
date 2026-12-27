@@ -15,11 +15,13 @@
 # those lists below, which Tests/scripts/cloud_setup_tests.sh keeps equal
 # to build.yml.
 #
-# With no argument a failed step makes it exit 1. With --session it does
-# nothing unless CLAUDE_CODE_REMOTE is true, names each failed step and
-# still exits 0, so a session always starts. It needs no secret.
+# With no argument a failed step makes it exit 1. With --session it names
+# each failed step and still exits 0, so a session always starts. Without
+# CLAUDE_CODE_REMOTE=true, as on your own machine, --session only runs
+# project-setup.sh, which checks out missing submodules. It needs no secret.
 #
-# Runs under macOS's bash 3.2 too, for the tests; it does nothing there.
+# Runs under macOS's bash 3.2 too: there only that --session path, and
+# the tests, do anything.
 
 set -uo pipefail
 
@@ -38,7 +40,7 @@ case "${1:-}" in
   --session) MODE=session ;;
   --plan) MODE=plan ;;
   -h | --help)
-    sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
     ;;
   *)
@@ -48,7 +50,7 @@ case "${1:-}" in
 esac
 
 if [ "$MODE" = session ] && [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
-  exit 0
+  exec "$BASH" "$(dirname "${BASH_SOURCE[0]}")/project-setup.sh" --hook
 fi
 
 say() { echo "cloud-setup: $*"; }
@@ -217,14 +219,9 @@ shell_check() {
 
 # JUCE and hidapi, at the commits the repo pins.
 submodules() {
-  local status
-  status="$(git -C "$REPO" submodule status 2>/dev/null)"
-  if ! grep -q '^[-+]' <<<"$status"; then
-    STEP_NOTE="at the pinned commits"
-    return 0
-  fi
-  quiet git -C "$REPO" submodule update --init --recursive || return 1
-  STEP_NOTE="checked out"
+  quiet bash "$REPO/scripts/project-setup.sh" --pinned || return 1
+  # It says nothing when there was nothing to do.
+  if [ -s "$LOG" ]; then STEP_NOTE="checked out"; else STEP_NOTE="at the pinned commits"; fi
 }
 
 # The org-wide rules, for a session whose user-level CLAUDE.md is empty. Only warns.

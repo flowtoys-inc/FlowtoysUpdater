@@ -3,7 +3,9 @@
 How a [Claude Code cloud session](https://code.claude.com/docs/en/claude-code-on-the-web) (claude.ai/code)
 gets ready to run this repo's Linux checks, what to enter in the environment's settings, and what such a
 session still can't do. The work is done by [`scripts/cloud-setup.sh`](../scripts/cloud-setup.sh); its
-tests are `Tests/scripts/cloud_setup_tests.sh` (in ctest as `cloud_setup_script`).
+tests are `Tests/scripts/cloud_setup_tests.sh` (in ctest as `cloud_setup_script`). Its submodule step is
+[`scripts/project-setup.sh`](../scripts/project-setup.sh), which also serves [your own
+machine](#on-your-own-machine) (`Tests/scripts/project_setup_tests.sh`, `project_setup_script`).
 
 ## Environment settings
 
@@ -35,9 +37,9 @@ A branch from before this script existed has nothing to run, and the session sti
 1. **When the environment is built** (no argument), from the setup script above. The result is cached
    with the environment. A failed step makes it exit 1, which shows in the environment's setup log.
 2. **At each session start or resume** (`--session`), from the `SessionStart` hook in
-   [`.claude/settings.json`](../.claude/settings.json). It does nothing unless `CLAUDE_CODE_REMOTE` is
-   `true`, so it never runs on a developer's machine. It names any failed step and still exits 0, so a
-   session always starts. It repairs whatever the cached environment lacks, for example after a branch
+   [`.claude/settings.json`](../.claude/settings.json). Unless `CLAUDE_CODE_REMOTE` is `true` it only
+   checks out missing submodules ([below](#on-your-own-machine)). It names any failed step and still
+   exits 0, so a session always starts. It repairs whatever the cached environment lacks, for example after a branch
    changed a pin.
 
 Each step checks first and skips what is done:
@@ -55,6 +57,19 @@ Tools are linked into `/usr/local/bin`, so a later non-login shell finds them. `
 --plan` prints what it would install and changes nothing. With no clone in reach the script uses a
 built-in copy of the package list and the clang-format pin; a test fails when that copy and `build.yml`
 differ, so update `FALLBACK_*` in the script when you change either in `build.yml`.
+
+## On your own machine
+
+A new git worktree has no submodules. Outside a cloud session the same hook runs
+`scripts/project-setup.sh --hook`, on macOS or Linux:
+
+- It runs `git submodule update --init` only for a submodule that isn't checked out. One at another
+  commit than the pin stays there. (A cloud session moves it back to the pin.)
+- With nothing missing it prints nothing. Otherwise it prints one line, and on a failure that line
+  names the script to run by hand, which shows git's output and exits with its code. The hook itself
+  always exits 0.
+- A worktree downloads its own copy of JUCE and hidapi, so its first session start takes a while.
+- It installs no tools: CMake and a compiler are yours ([BUILDING](BUILDING.md)).
 
 ## Running the checks
 
