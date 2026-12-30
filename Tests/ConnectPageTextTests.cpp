@@ -15,7 +15,7 @@ std::vector<std::pair<String, String>> linksIn(const Spans &spans)
 }
 } // namespace
 
-TEST_CASE("capsule page uses Sean's wording, with Asher's two phrase fixes")
+TEST_CASE("capsule page shows the agreed text")
 {
 	CHECK(plainText(bodyFor(CAPSULE)) ==
 		  "Connect your capsules now (do NOT turn them on first)\n"
@@ -32,7 +32,7 @@ TEST_CASE("capsule page uses Sean's wording, with Asher's two phrase fixes")
 		  "NOTE: saved settings and favorites are retained after update, grouping might be lost depending on version, and favorites might look different due to any update to modes or adjusts (rare).");
 }
 
-TEST_CASE("vision page uses Sean's wording word for word")
+TEST_CASE("vision page shows the agreed text")
 {
 	CHECK(plainText(bodyFor(CLUB)) ==
 		  "Connect your vision props now\n"

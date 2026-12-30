@@ -43,7 +43,7 @@ also updates itself.
 | Change the release build, packaging or signing steps | [BUILDING](BUILDING.md), [SELF-UPDATE](SELF-UPDATE.md#artifact-names) | `release-please-config.json`, `.github/workflows/release-please.yml`, `release.yml`, `scripts/macos-release.sh`, `scripts/release-mac.sh` (`--help`), `scripts/unversioned-copies.sh`, `Tests/scripts/release_mac_tests.sh`, `install.iss` |
 | Change what a Claude Code session installs, or its start hook | [cloud-sessions](cloud-sessions.md) | `scripts/cloud-setup.sh` (`--plan`), `scripts/project-setup.sh`, `.claude/settings.json`, `Tests/scripts/cloud_setup_tests.sh`, `Tests/scripts/project_setup_tests.sh`, `Tests/scripts/stubs/fake` |
 | Change the help articles the app links to | Installed apps open these URLs: edit the articles in place, never delete them | `Source/ConnectPageText.h`, `Source/FirmwareChooserScreen.cpp` (help-article URLs) |
-| Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links, verbatim from Sean), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp`; the mixed-revision warning's look: `Source/RevisionWarning.h`, `Tests/RevisionWarningTests.cpp` |
+| Change the Connect Props screen text | [ARCHITECTURE](ARCHITECTURE.md) | `Source/ConnectPageText.h` (the words and links), `Source/LinkText.{h,cpp}`, `Source/PropConnectScreen.cpp`, `Tests/ConnectPageTextTests.cpp`; the mixed-revision warning's look: `Source/RevisionWarning.h`, `Tests/RevisionWarningTests.cpp` |
 
 ---
 
