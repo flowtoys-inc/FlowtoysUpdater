@@ -20,13 +20,15 @@
 # notarizes, staples and verifies exactly as release.yml does (the shared steps
 # are scripts/macos-release.sh), checks the results with Gatekeeper, and
 # uploads with `gh release upload`. Missing Windows/Linux files are taken from
-# the tag's release run. Nothing already attached is replaced without
-# --clobber, and Windows/Linux files are never replaced.
+# the tag's release run. Each file goes up twice, with and without the version
+# in its name (scripts/unversioned-copies.sh). Nothing already attached is
+# replaced without --clobber, and Windows/Linux files are never replaced.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STEPS="$ROOT/scripts/macos-release.sh"
+COPIES="$ROOT/scripts/unversioned-copies.sh"
 
 REPO="${FTU_REPO:-flowtoys-inc/FlowtoysUpdater}"
 REMOTE="${FTU_REMOTE:-https://github.com/$REPO.git}"
@@ -87,9 +89,11 @@ done
 [[ -z "$RUN_ID" || "$RUN_ID" =~ ^[0-9]+$ ]] || die "--run-id must be a number"
 
 TAG="v$VERSION"
-MAC_FILES=("FlowtoysUpdater-osx-$VERSION.zip" "FlowtoysUpdater-osx-$VERSION.pkg")
+MAC_FILES=("FlowtoysUpdater-osx-$VERSION.zip" "FlowtoysUpdater-osx-$VERSION.pkg"
+  "FlowtoysUpdater-osx.zip" "FlowtoysUpdater-osx.pkg")
 WIN_FILE="FlowtoysUpdater-win-x64-$VERSION.exe"
 LINUX_FILE="FlowtoysUpdater-linux-$VERSION.zip"
+OTHER_FILES=("$WIN_FILE" "$LINUX_FILE" "FlowtoysUpdater-win-x64.exe" "FlowtoysUpdater-linux.zip")
 
 cd "$ROOT"
 
@@ -143,8 +147,19 @@ for f in "${MAC_FILES[@]}"; do
   fi
 done
 need_other=()
-has_asset "$WIN_FILE" || need_other+=("$WIN_FILE")
-has_asset "$LINUX_FILE" || need_other+=("$LINUX_FILE")
+for f in "${OTHER_FILES[@]}"; do has_asset "$f" || need_other+=("$f"); done
+# Where to get each platform's file: the release run if it isn't attached; if
+# only its unversioned copy is missing, the attached file itself, so both
+# names hold the same bytes.
+from_run=()
+from_release=()
+for f in "$WIN_FILE" "$LINUX_FILE"; do
+  if ! has_asset "$f"; then
+    from_run+=("$f")
+  elif ! has_asset "${f/-$VERSION./.}"; then
+    from_release+=("$f")
+  fi
+done
 
 say "Checking Developer ID identities for team $TEAM_ID"
 # One valid identity of each kind for the team, named in full, so codesign
@@ -176,16 +191,18 @@ fi
 WORK="$ROOT/build/release-mac-$VERSION"
 OTHER="$WORK/other"
 if [ ${#need_other[@]} -gt 0 ]; then
-  say "The release lacks ${need_other[*]}; finding them in the release run"
+  say "The release lacks ${need_other[*]}; fetching them"
+  rm -rf "$OTHER"
+  mkdir -p "$OTHER"
+fi
+if [ ${#from_run[@]} -gt 0 ]; then
   if [ -z "$RUN_ID" ]; then
     RUN_ID="$(gh run list -R "$REPO" --workflow release-please.yml --commit "$local_sha" --limit 1 --json databaseId --jq '.[0].databaseId // empty')" || true
     [ -n "$RUN_ID" ] || die "found no Release Please run for $TAG's commit $local_sha; pass --run-id"
   fi
   run_sha="$(gh run view "$RUN_ID" -R "$REPO" --json headSha --jq .headSha)" || die "can't read run $RUN_ID"
   [ "$run_sha" = "$local_sha" ] || die "run $RUN_ID built $run_sha, not $TAG ($local_sha)"
-  rm -rf "$OTHER"
-  mkdir -p "$OTHER"
-  for f in "${need_other[@]}"; do
+  for f in "${from_run[@]}"; do
     case "$f" in
       "$WIN_FILE") artifact=release-windows ;;
       *) artifact=release-linux ;;
@@ -195,6 +212,11 @@ if [ ${#need_other[@]} -gt 0 ]; then
     [ -s "$OTHER/$f" ] || die "run $RUN_ID's $artifact has no $f"
   done
 fi
+for f in ${from_release[@]+"${from_release[@]}"}; do
+  gh release download "$TAG" -R "$REPO" -p "$f" -D "$OTHER" ||
+    die "couldn't download $f from the release"
+done
+[ ${#need_other[@]} -eq 0 ] || "$COPIES" "$VERSION" "$OTHER"
 
 # ---------------------------------------------------------------------------
 # Build, sign, package, notarize, verify: the shared steps.
@@ -247,6 +269,7 @@ signer="$(codesign -dv "$check/FlowtoysUpdater.app" 2>&1)"
 grep -qx "TeamIdentifier=$TEAM_ID" <<<"$signer" || die "the app in the zip isn't signed by team $TEAM_ID"
 gatekeeper --type install "$DIST/FlowtoysUpdater-osx-$VERSION.pkg"
 xcrun stapler validate "$DIST/FlowtoysUpdater-osx-$VERSION.pkg"
+"$COPIES" "$VERSION" "$DIST"
 
 # ---------------------------------------------------------------------------
 # Upload.

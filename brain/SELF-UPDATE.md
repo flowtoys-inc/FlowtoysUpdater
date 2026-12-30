@@ -14,6 +14,17 @@ FlowtoysUpdater-<os>-<version>.<extension>
 
 The CMake project version, the git tag (`v<version>`), the CI artifact names and `update.json` must agree on `<version>`. CI checks that the tag matches the CMake version. A release has `FlowtoysUpdater-osx-x.y.z.zip` and `.pkg`, `FlowtoysUpdater-win-x64-x.y.z.exe` and `FlowtoysUpdater-linux-x.y.z.zip`.
 
+### Names without a version
+
+A GitHub Release also has a copy of each file without the version in its name, made by `scripts/unversioned-copies.sh` in both the release workflow and `scripts/release-mac.sh`. Releases up to 1.4.1 don't have them. The names never change, so these links always give the newest release's files:
+
+- `https://github.com/flowtoys-inc/FlowtoysUpdater/releases/latest/download/FlowtoysUpdater-osx.pkg`
+- `https://github.com/flowtoys-inc/FlowtoysUpdater/releases/latest/download/FlowtoysUpdater-osx.zip`
+- `https://github.com/flowtoys-inc/FlowtoysUpdater/releases/latest/download/FlowtoysUpdater-win-x64.exe`
+- `https://github.com/flowtoys-inc/FlowtoysUpdater/releases/latest/download/FlowtoysUpdater-linux.zip`
+
+They are for people and web pages. The app never asks for them, and they don't go in `update.json` or on the update server. A link gives a 404 from the moment a new release is created until its files are attached.
+
 ## update.json
 
 ```jsonc

@@ -7,6 +7,8 @@
 #   FlowtoysUpdater-osx-<version>.zip / .pkg
 #   FlowtoysUpdater-win-x64-<version>.exe
 #   FlowtoysUpdater-linux-<version>.zip
+# The release also gets each file without "-<version>" in its name, for
+# permanent /releases/latest/download/ links (scripts/unversioned-copies.sh).
 #
 # macOS signing + notarization run only when the corresponding secrets
 # exist; without them the release is unsigned, which works for
@@ -264,6 +266,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Before the download: checkout empties the workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
@@ -275,4 +282,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
-        run: gh release upload "$TAG" artifacts/* --clobber
+        run: |
+          scripts/unversioned-copies.sh "${TAG#v}" artifacts
+          gh release upload "$TAG" artifacts/* --clobber
