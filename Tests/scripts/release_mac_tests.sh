@@ -424,6 +424,15 @@ test_unversioned_copy_comes_from_the_attached_file() {
     fail "the copy isn't the attached file"
 }
 
+# Its versioned file would come from the run, perhaps another build.
+test_unversioned_file_attached_alone() {
+  attach FlowtoysUpdater-win-x64.exe
+  run_release "$V"
+  expect_refused
+  expect_out "FlowtoysUpdater-win-x64.exe is attached to v$V without FlowtoysUpdater-win-x64-$V.exe"
+  expect_nothing_built
+}
+
 test_attached_file_cannot_be_downloaded() {
   attach "FlowtoysUpdater-win-x64-$V.exe" "FlowtoysUpdater-linux-$V.zip"
   export FAKE_DOWNLOAD_FAIL=1

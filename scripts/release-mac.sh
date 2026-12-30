@@ -154,9 +154,12 @@ for f in "${OTHER_FILES[@]}"; do has_asset "$f" || need_other+=("$f"); done
 from_run=()
 from_release=()
 for f in "$WIN_FILE" "$LINUX_FILE"; do
+  copy="${f/-$VERSION./.}"
   if ! has_asset "$f"; then
+    ! has_asset "$copy" ||
+      die "$copy is attached to $TAG without $f, so the two could end up as different builds. Delete $copy from the release, then run this again."
     from_run+=("$f")
-  elif ! has_asset "${f/-$VERSION./.}"; then
+  elif ! has_asset "$copy"; then
     from_release+=("$f")
   fi
 done
