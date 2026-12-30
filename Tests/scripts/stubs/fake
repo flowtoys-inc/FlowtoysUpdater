@@ -33,6 +33,14 @@ case "$tool" in
           release-linux) echo zip >"$dir/FlowtoysUpdater-linux-$FAKE_VERSION.zip" ;;
         esac ;;
       "release upload") ;;
+      "release download")
+        [ -z "${FAKE_DOWNLOAD_FAIL:-}" ] || { echo "no assets match the file pattern" >&2; exit 1; }
+        name="" dir=.
+        while [ $# -gt 0 ]; do
+          case "$1" in -p) name="$2"; shift ;; -D) dir="$2"; shift ;; esac
+          shift
+        done
+        echo "attached $name" >"$dir/$name" ;;
       *) echo "fake gh: unexpected $*" >&2; exit 1 ;;
     esac ;;
   security)

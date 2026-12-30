@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests for scripts/release-mac.sh and scripts/macos-release.sh: every
-# refusal, the dry run, the upload rules, and the shared CI steps.
+# Tests for scripts/release-mac.sh, scripts/macos-release.sh and
+# scripts/unversioned-copies.sh: every refusal, the dry run, the upload
+# rules, and the shared CI steps.
 #
 # Each case runs the scripts in a throwaway git repo whose "GitHub" is a
 # local bare repo, with gh, security, xcrun, codesign, cmake, … replaced by
@@ -39,7 +40,7 @@ setup() {
     git config user.name test
     git config commit.gpgsign false
     git config tag.gpgsign false
-    cp "$SRC/scripts/release-mac.sh" "$SRC/scripts/macos-release.sh" scripts/
+    cp "$SRC/scripts/release-mac.sh" "$SRC/scripts/macos-release.sh" "$SRC/scripts/unversioned-copies.sh" scripts/
     cp "$SRC/launchApp.sh" .
     printf '/build*/\n' >.gitignore
     write_cmake "$V"
@@ -96,6 +97,8 @@ expect_out() { grep -qF -- "$1" <<<"$OUT" || fail "output lacks: $1"; }
 expect_not_out() { ! grep -qF -- "$1" <<<"$OUT" || fail "output has: $1"; }
 expect_log() { grep -qF -- "$1" "$FAKE_STATE/log" || fail "no call matching: $1"; }
 expect_no_log() { ! grep -qF -- "$1" "$FAKE_STATE/log" || fail "unexpected call: $(grep -F -- "$1" "$FAKE_STATE/log" | head -n1)"; }
+# The files of a finished run, under build/release-mac-$V.
+expect_same_file() { cmp -s "$T/repo/build/release-mac-$V/$1" "$T/repo/build/release-mac-$V/$2" || fail "$1 and $2 differ or are missing"; }
 expect_nothing_built() { expect_no_log "cmake "; }
 expect_no_upload() { expect_no_log "gh release upload"; }
 
@@ -226,6 +229,14 @@ test_mac_pkg_already_attached() {
   run_release "$V" --dry-run
   expect_refused
   expect_out "FlowtoysUpdater-osx-$V.pkg is already attached"
+}
+
+test_unversioned_mac_file_already_attached() {
+  attach "FlowtoysUpdater-osx.pkg"
+  run_release "$V"
+  expect_refused
+  expect_out "FlowtoysUpdater-osx.pkg is already attached"
+  expect_nothing_built
 }
 
 test_no_application_identity() {
@@ -370,18 +381,26 @@ test_dry_run_does_everything_but_upload() {
   expect_out "dist/FlowtoysUpdater-osx-$V.pkg"
   expect_out "other/FlowtoysUpdater-win-x64-$V.exe"
   expect_out "other/FlowtoysUpdater-linux-$V.zip"
+  expect_out "dist/FlowtoysUpdater-osx.zip"
+  expect_out "dist/FlowtoysUpdater-osx.pkg"
+  expect_out "other/FlowtoysUpdater-win-x64.exe"
+  expect_out "other/FlowtoysUpdater-linux.zip"
 }
 
 test_upload_fills_in_missing_files() {
   run_release "$V"
   expect_status 0
-  expect_log "gh release upload v$V -R test/FlowtoysUpdater $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx-$V.zip $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx-$V.pkg"
-  expect_log "gh release upload v$V -R test/FlowtoysUpdater $T/repo/build/release-mac-$V/other/FlowtoysUpdater-win-x64-$V.exe $T/repo/build/release-mac-$V/other/FlowtoysUpdater-linux-$V.zip"
+  expect_log "gh release upload v$V -R test/FlowtoysUpdater $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx-$V.zip $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx-$V.pkg $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx.zip $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx.pkg"
+  expect_log "gh release upload v$V -R test/FlowtoysUpdater $T/repo/build/release-mac-$V/other/FlowtoysUpdater-win-x64-$V.exe $T/repo/build/release-mac-$V/other/FlowtoysUpdater-linux-$V.zip $T/repo/build/release-mac-$V/other/FlowtoysUpdater-win-x64.exe $T/repo/build/release-mac-$V/other/FlowtoysUpdater-linux.zip"
   expect_no_log "--clobber"
+  expect_same_file "dist/FlowtoysUpdater-osx-$V.zip" dist/FlowtoysUpdater-osx.zip
+  expect_same_file "dist/FlowtoysUpdater-osx-$V.pkg" dist/FlowtoysUpdater-osx.pkg
+  expect_same_file "other/FlowtoysUpdater-win-x64-$V.exe" other/FlowtoysUpdater-win-x64.exe
+  expect_same_file "other/FlowtoysUpdater-linux-$V.zip" other/FlowtoysUpdater-linux.zip
 }
 
 test_upload_only_mac_when_others_attached() {
-  attach "FlowtoysUpdater-win-x64-$V.exe" "FlowtoysUpdater-linux-$V.zip"
+  attach "FlowtoysUpdater-win-x64-$V.exe" "FlowtoysUpdater-linux-$V.zip" FlowtoysUpdater-win-x64.exe FlowtoysUpdater-linux.zip
   run_release "$V"
   expect_status 0
   expect_no_log "gh run"
@@ -390,8 +409,41 @@ test_upload_only_mac_when_others_attached() {
   expect_no_log "other/"
 }
 
+# The attached versioned file is the one to copy: a run's artifact could be
+# another build.
+test_unversioned_copy_comes_from_the_attached_file() {
+  attach "FlowtoysUpdater-win-x64-$V.exe" "FlowtoysUpdater-linux-$V.zip" FlowtoysUpdater-linux.zip
+  run_release "$V"
+  expect_status 0
+  expect_no_log "gh run"
+  expect_log "gh release download v$V -R test/FlowtoysUpdater -p FlowtoysUpdater-win-x64-$V.exe"
+  expect_no_log "-p FlowtoysUpdater-linux"
+  expect_log "gh release upload v$V -R test/FlowtoysUpdater $T/repo/build/release-mac-$V/other/FlowtoysUpdater-win-x64.exe"
+  expect_no_log "other/FlowtoysUpdater-win-x64-$V.exe"
+  [ "$(cat "$T/repo/build/release-mac-$V/other/FlowtoysUpdater-win-x64.exe")" = "attached FlowtoysUpdater-win-x64-$V.exe" ] ||
+    fail "the copy isn't the attached file"
+}
+
+# Its versioned file would come from the run, perhaps another build.
+test_unversioned_file_attached_alone() {
+  attach FlowtoysUpdater-win-x64.exe
+  run_release "$V"
+  expect_refused
+  expect_out "FlowtoysUpdater-win-x64.exe is attached to v$V without FlowtoysUpdater-win-x64-$V.exe"
+  expect_nothing_built
+}
+
+test_attached_file_cannot_be_downloaded() {
+  attach "FlowtoysUpdater-win-x64-$V.exe" "FlowtoysUpdater-linux-$V.zip"
+  export FAKE_DOWNLOAD_FAIL=1
+  run_release "$V"
+  expect_refused
+  expect_out "couldn't download FlowtoysUpdater-win-x64-$V.exe from the release"
+  expect_nothing_built
+}
+
 test_only_linux_missing() {
-  attach "FlowtoysUpdater-win-x64-$V.exe"
+  attach "FlowtoysUpdater-win-x64-$V.exe" FlowtoysUpdater-win-x64.exe
   run_release "$V"
   expect_status 0
   expect_no_log "-n release-windows"
@@ -399,7 +451,7 @@ test_only_linux_missing() {
 }
 
 test_clobber_replaces_only_mac_files() {
-  attach "FlowtoysUpdater-osx-$V.zip" "FlowtoysUpdater-osx-$V.pkg" "FlowtoysUpdater-linux-$V.zip"
+  attach "FlowtoysUpdater-osx-$V.zip" "FlowtoysUpdater-osx-$V.pkg" FlowtoysUpdater-osx.zip FlowtoysUpdater-osx.pkg "FlowtoysUpdater-linux-$V.zip" FlowtoysUpdater-linux.zip
   run_release "$V" --clobber
   expect_status 0
   expect_log "gh release upload v$V -R test/FlowtoysUpdater --clobber $T/repo/build/release-mac-$V/dist/FlowtoysUpdater-osx-$V.zip"
@@ -407,6 +459,7 @@ test_clobber_replaces_only_mac_files() {
   expect_log "gh release upload v$V -R test/FlowtoysUpdater $T/repo/build/release-mac-$V/other/FlowtoysUpdater-win-x64-$V.exe"
   expect_no_log "--clobber $T/repo/build/release-mac-$V/other"
   expect_no_log "linux-$V.zip"
+  expect_no_log "FlowtoysUpdater-linux.zip"
 }
 
 test_leading_v_and_run_id() {
@@ -477,6 +530,30 @@ test_ci_verify_without_installer_cert_skips_pkg() {
   expect_status 0
   expect_log "xcrun stapler validate App.app"
   expect_no_log "pkgutil"
+}
+
+# release.yml's publish job: every file the build jobs made, under both names.
+test_unversioned_copies() {
+  mkdir "$T/files"
+  local f
+  for f in "osx-$V.zip" "osx-$V.pkg" "win-x64-$V.exe" "linux-$V.zip"; do echo "$f" >"$T/files/FlowtoysUpdater-$f"; done
+  OUT="$("$TEST_BASH" "$T/repo/scripts/unversioned-copies.sh" "$V" "$T/files" 2>&1)"
+  STATUS=$?
+  expect_status 0
+  [ "$(cd "$T/files" && grep -r . FlowtoysUpdater-osx.zip FlowtoysUpdater-osx.pkg FlowtoysUpdater-win-x64.exe FlowtoysUpdater-linux.zip)" = "FlowtoysUpdater-osx.zip:osx-$V.zip
+FlowtoysUpdater-osx.pkg:osx-$V.pkg
+FlowtoysUpdater-win-x64.exe:win-x64-$V.exe
+FlowtoysUpdater-linux.zip:linux-$V.zip" ] || fail "wrong copies"
+  [ "$(find "$T/files" -type f | wc -l)" -eq 8 ] || fail "expected 8 files: $(ls "$T/files")"
+}
+
+test_unversioned_copies_of_nothing() {
+  mkdir "$T/files"
+  echo x >"$T/files/FlowtoysUpdater-osx-9.9.9.zip"
+  OUT="$("$TEST_BASH" "$T/repo/scripts/unversioned-copies.sh" "$V" "$T/files" 2>&1)"
+  STATUS=$?
+  expect_refused
+  expect_out "no FlowtoysUpdater-*-$V.* files"
 }
 
 test_steps_usage() {
