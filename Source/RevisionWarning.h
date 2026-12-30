@@ -3,12 +3,10 @@
 
     RevisionWarning.h
     How the Connect Props screen draws its "different hardware revisions"
-    warning: red text in a red-bordered box, so it isn't missed (Asana
-    1160610533207497). The red and the box match the web updater's
-    (flowtoys-web-updater#41: --alert #ff5c5c on --danger-soft #2c1417).
-    Only the look lives here; when the warning shows is
-    PropConnectScreen::checkProps. Depends on juce_graphics only, so it can be
-    unit-tested by drawing into an Image.
+    warning: red text in a red-bordered box, so it isn't missed.
+    The red and the box match the web updater's. Only the look lives here;
+    when the warning shows is PropConnectScreen::checkProps. Depends on
+    juce_graphics only, so it can be unit-tested by drawing into an Image.
 
   ==============================================================================
 */
@@ -24,8 +22,8 @@ namespace RevisionWarning
 inline const String text = "different hardware revisions have been detected in the connected props.\n"
 						   "please only connect props of the same revision.";
 
-inline const Colour textColour{0xffff5c5c}; //web --alert
-inline const Colour fillColour{0xff2c1417}; //web --danger-soft
+inline const Colour textColour{0xffff5c5c};
+inline const Colour fillColour{0xff2c1417};
 inline constexpr int maxWidth = 560;
 inline constexpr int height = 56; //two lines plus padding
 inline constexpr float cornerSize = 8.0f;

@@ -3,7 +3,7 @@
 
 namespace
 {
-//WCAG relative luminance and contrast, as the web updater's theme test checks.
+//WCAG relative luminance and contrast.
 double luminance(Colour c)
 {
 	auto channel = [](uint8 v)

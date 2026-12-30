@@ -6,11 +6,8 @@
     text where some spans are links. Pure data so it can be unit-tested; the
     screen draws it with LinkText. Depends on juce_core only.
 
-    The wording is Sean's, word for word (Asana tasks 1219958430687534 for
-    Capsule and 1219988530902590 for Vision, 2026-12-16), except two capsule
-    phrases Asher changed so every updater matches: "press the button 5 times
-    quickly" and "until the light fades off". Don't change it here without
-    new text from them.
+    The wording is agreed with flowtoys and shared by every updater, so don't
+    change it here on its own.
 
   ==============================================================================
 */
