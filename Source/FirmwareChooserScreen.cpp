@@ -9,7 +9,8 @@
 */
 
 #include "FirmwareChooserScreen.h"
-#include "PropManager.h"
+#include "FirmwareDefault.h"
+#include "RevisionWarning.h"
 
 FirmwareChooserScreen::FirmwareChooserScreen() :
 	AppScreen("Firmware", FW_CHOOSE),
@@ -32,10 +33,12 @@ FirmwareChooserScreen::FirmwareChooserScreen() :
 	helpBT.addMouseListener(this, false);
 
 	FirmwareManager::getInstance()->addAsyncManagerListener(this);
+	PropManager::getInstance()->addAsyncManagerListener(this);
 }
 
 FirmwareChooserScreen::~FirmwareChooserScreen()
 {
+	if (PropManager::getInstanceWithoutCreating() != nullptr) PropManager::getInstance()->removeAsyncManagerListener(this);
 }
 
 void FirmwareChooserScreen::updateVisibility()
@@ -43,19 +46,23 @@ void FirmwareChooserScreen::updateVisibility()
 	bool v = FirmwareManager::getInstance()->firmwaresAreLoaded();
 
 	String noFWText = "No firmware available, are you connected to internet?";
-	fwChooser.clear();
+	fwChooser.clear(dontSendNotification);
 	fwChooser.setTextWhenNoChoicesAvailable(noFWText);
 
-	fwList = FirmwareManager::getInstance()->getFirmwaresForType(PropManager::getInstance()->selectedType, -1);
+	PropManager* pm = PropManager::getInstance();
+	FirmwareManager* fm = FirmwareManager::getInstance();
+	propsIssue = pm->propsIssue();
+
+	fwList = fm->getFirmwaresForType(pm->selectedType, -1);
 
 	//Offer only firmware that every connected prop takes, not just the first.
-	std::vector<int> targetHWs = PropManager::getInstance()->hwRevs();
+	std::vector<int> targetHWs = pm->hwRevs();
 
-
-	int indexToSelect = -1;
+	const bool pickCounts = FirmwareDefault::pickCounts(fm->selectedFor, pm->serials(), fm->selectedForAnyProp);
+	std::vector<FirmwareDefault::Option> options; //parallel to the chooser's items
 	for (int i = 0; i < fwList.size(); i++)
 	{
-		bool isLocal = FirmwareManager::getInstance()->localFirmware == fwList[i];
+		bool isLocal = fm->localFirmware == fwList[i];
 		String label = fwList[i]->infos;
 		if (isLocal) label += " (local)";
 #if JUCE_DEBUG && JUCE_WINDOWS
@@ -68,8 +75,7 @@ void FirmwareChooserScreen::updateVisibility()
 		}
 
 		fwChooser.addItem(label, i + 1);
-		if (isLocal) indexToSelect = i + 1;
-		if (FirmwareManager::getInstance()->selectedFirmware != nullptr && fwList[i] == FirmwareManager::getInstance()->selectedFirmware) indexToSelect = i + 1;
+		options.push_back({fwList[i]->meta.getProperty("fw_ident", "").toString(), isLocal, pickCounts && isSelected(fwList[i])});
 	}
 
 	fwChooser.setTextWhenNothingSelected(fwChooser.getNumItems() > 0 ? "select a firmware" : noFWText);
@@ -77,22 +83,33 @@ void FirmwareChooserScreen::updateVisibility()
 
 	selectBT.setVisible(v);
 	fwChooser.setVisible(v);
-	selectBT.setEnabled(fwChooser.getNumItems() > 0);
-	if (indexToSelect != -1)
-	{
-		DBG("Index to select : " << indexToSelect);
-		fwChooser.setSelectedId(indexToSelect);
-	}
-	else if (fwChooser.getNumItems() > 0)
-	{
-		fwChooser.setSelectedItemIndex(0);
-	}
+	//-1 selects nothing: the user has to say what the prop is. Without a
+	//notification, so comboBoxChanged only hears the user's picks.
+	fwChooser.setSelectedItemIndex(FirmwareDefault::indexOf(options, pm->fwIdents(), pm->selectedType == CLUB), dontSendNotification);
+	fwChooser.setEnabled(propsIssue.isEmpty());
+	selectBT.setEnabled(propsIssue.isEmpty() && fwChooser.getSelectedId() > 0);
 
 	repaint();
 }
 
+bool FirmwareChooserScreen::isSelected(const std::shared_ptr<Firmware>& fw) const
+{
+	FirmwareManager* fm = FirmwareManager::getInstance();
+	const std::shared_ptr<Firmware>& selected = fm->selectedFirmware;
+	if (selected == nullptr) return false;
+	if (fw == selected) return true;
+	//The hourly refresh loads every file again: same name, new object.
+	return fw != fm->localFirmware && selected != fm->localFirmware && fw->infos == selected->infos;
+}
+
 void FirmwareChooserScreen::paint(Graphics& g)
 {
+	if (propsIssue.isNotEmpty())
+	{
+		RevisionWarning::draw(g, RevisionWarning::boxIn(getLocalBounds().reduced(40, 50)), propsIssue);
+		return;
+	}
+
 	bool loaded = FirmwareManager::getInstance()->firmwaresAreLoaded();
 	float progress = FirmwareManager::getInstance()->getFirmwaresProgress();
 	bool errored = FirmwareManager::getInstance()->errored;
@@ -172,8 +189,18 @@ void FirmwareChooserScreen::newMessage(const FirmwareManager::FirmwareManagerEve
 	updateVisibility();
 }
 
+void FirmwareChooserScreen::newMessage(const PropManager::PropManagerEvent& e)
+{
+	//Plugged in or out after the connect screen let them through. With none
+	//left (a Capsule leaves its bootloader by itself) the list stays as it is.
+	if (e.type == PropManager::PropManagerEvent::PROPS_CHANGED && isShowing() && !PropManager::getInstance()->props.isEmpty()) updateVisibility();
+}
+
 void FirmwareChooserScreen::comboBoxChanged(ComboBox*)
 {
+	int index = fwChooser.getSelectedId();
+	selectBT.setEnabled(propsIssue.isEmpty() && index > 0);
+	if (index > 0) FirmwareManager::getInstance()->select(fwList[index - 1], PropManager::getInstance()->serials());
 }
 
 void FirmwareChooserScreen::buttonClicked(Button* b)
@@ -181,7 +208,9 @@ void FirmwareChooserScreen::buttonClicked(Button* b)
 	if (b == &selectBT)
 	{
 		int index = fwChooser.getSelectedId();
-		FirmwareManager::getInstance()->selectedFirmware = (index <= 0 ? fwList[0] : fwList[index - 1]);
+		PropManager* pm = PropManager::getInstance();
+		if (index <= 0 || pm->propsIssue().isNotEmpty()) return;
+		FirmwareManager::getInstance()->select(fwList[index - 1], pm->serials());
 		screenListeners.call(&ScreenListener::screenFinish, this);
 	}
 	else if (b == &chooseFileBT)

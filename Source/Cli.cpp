@@ -7,6 +7,7 @@
 */
 
 #include "Cli.h"
+#include "FirmwareDefault.h"
 #include "FlashOutcome.h"
 #include "PropSession.h"
 #include <mutex>
@@ -217,6 +218,19 @@ int flash(const FirmwareImage& image, std::vector<FoundProp>& props, bool force,
 	{
 		print("refused: the connected " + displayNames[imageType] + " props have different hardware revisions; flash them separately");
 		return Refused;
+	}
+
+	if (imageType == CLUB)
+	{
+		std::vector<String> idents;
+		for (auto& j : jobs)
+			idents.push_back(j->session.fwIdentString);
+		const String issue = FirmwareDefault::visionTypesIssue(idents);
+		if (issue.isNotEmpty())
+		{
+			print("refused: " + issue.replace("\n", " "));
+			return Refused;
+		}
 	}
 
 	for (auto& j : jobs)

@@ -46,6 +46,31 @@ TEST_CASE("revision warning keeps its wording", "[revisionwarning]")
 								   "please only connect props of the same revision.");
 }
 
+TEST_CASE("warning box draws the message it is given", "[revisionwarning]")
+{
+	auto drawn = [](const String& message)
+	{
+		Image img(Image::ARGB, RevisionWarning::maxWidth, RevisionWarning::height, true, SoftwareImageType());
+		{
+			Graphics g(img);
+			RevisionWarning::draw(g, img.getBounds(), message);
+		}
+		int textPixels = 0;
+		for (int y = 2; y < img.getHeight() - 2; ++y)
+			for (int x = 2; x < img.getWidth() - 2; ++x)
+				if (!near(img.getPixelAt(x, y), RevisionWarning::fillColour)) ++textPixels;
+		return textPixels;
+	};
+#if !JUCE_LINUX
+	//No fonts in the Linux CI container. The corners outside the box count too, hence the comparison.
+	CHECK(drawn("different types") > drawn(""));
+	CHECK(drawn("different types of Vision are connected") > drawn("different types"));
+#else
+	CHECK(drawn("different types") >= drawn(""));
+#endif
+	DeletedAtShutdown::deleteAll();
+}
+
 TEST_CASE("revision warning box is centred and capped in width", "[revisionwarning]")
 {
 	auto box = RevisionWarning::boxIn({0, 100, 800, 300});

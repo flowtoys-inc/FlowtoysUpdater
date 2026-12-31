@@ -36,6 +36,25 @@ public:
 		return revs;
 	}
 
+	std::vector<String> fwIdents() const
+	{
+		std::vector<String> idents;
+		for (auto* p : props)
+			idents.push_back(p->fwIdentString);
+		return idents;
+	}
+
+	StringArray serials() const
+	{
+		StringArray s;
+		for (auto* p : props)
+			s.add(p->serial);
+		return s;
+	}
+
+	//Why the connected props can't be updated together, or empty
+	String propsIssue() const;
+
 	Array<float> flashProgresses;
 	Array<bool> flashSuccess;
 	Array<bool> processedFlashes;

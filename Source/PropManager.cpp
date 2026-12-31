@@ -11,6 +11,8 @@
 #include "PropManager.h"
 #include "hidapi.h"
 #include "FirmwareManager.h"
+#include "FirmwareDefault.h"
+#include "RevisionWarning.h"
 #include "HidTransport.h"
 
 juce_ImplementSingleton(PropManager)
@@ -134,6 +136,15 @@ Prop *PropManager::openDevice(hid_device_info *deviceInfo)
 	return cd;
 }
 
+
+String PropManager::propsIssue() const
+{
+	//Props flashed together get one firmware, so they must all take it:
+	//Capsule C and D mix, any other difference is refused (FirmwareImage.h).
+	if (!FirmwareImage::sameFirmwareFamily(hwRevs(), selectedType == CAPSULE)) return RevisionWarning::text;
+	if (selectedType == CLUB) return FirmwareDefault::visionTypesIssue(fwIdents());
+	return {};
+}
 
 void PropManager::setSelectedType(PropType t)
 {

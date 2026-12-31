@@ -293,6 +293,45 @@ TEST_CASE("cli --flash: Visions C and D together are refused, they have no share
 	CHECK(untouched(d));
 }
 
+TEST_CASE("cli --flash: Visions of different types together are refused, even with --force")
+{
+	Bus bus;
+	auto& club = bus.addBootloader(CLUB, 0x600);
+	auto& spin = bus.addBootloader(CLUB, 0x600);
+	club.appIdent = "flowOS/club";
+	spin.appIdent = "flowOS/spin17";
+
+	CHECK(Cli::flash(image(CLUB, 0x600), bus.props, true, bus.print, bus.noSleep) == Cli::Refused);
+	CHECK(untouched(club));
+	CHECK(untouched(spin));
+	CHECK(bus.printed("refused: different types of Vision are connected. update one kind at a time"));
+}
+
+TEST_CASE("cli --flash: a Vision that doesn't name its type goes alone")
+{
+	{
+		Bus bus;
+		auto& a = bus.addBootloader(CLUB, 0x600);
+		auto& b = bus.addBootloader(CLUB, 0x600);
+		a.appIdent = b.appIdent = "flowOS";
+		CHECK(Cli::flash(image(CLUB, 0x600), bus.props, false, bus.print, bus.noSleep) == Cli::Refused);
+		CHECK(untouched(a));
+		CHECK(untouched(b));
+		CHECK(bus.printed("refused: one of these props doesn't say which type it is."));
+	}
+	Bus bus;
+	bus.addBootloader(CLUB, 0x600).appIdent = "flowOS";
+	CHECK(Cli::flash(image(CLUB, 0x600), bus.props, false, bus.print, bus.noSleep) == Cli::Ok);
+}
+
+TEST_CASE("cli --flash: Capsules without firmware still flash together")
+{
+	Bus bus;
+	bus.addBootloader(CAPSULE, 0x500).appIdent = "";
+	bus.addBootloader(CAPSULE, 0x500).appIdent = "flowOS";
+	CHECK(Cli::flash(image(CAPSULE, 0x500), bus.props, false, bus.print, bus.noSleep) == Cli::Ok);
+}
+
 TEST_CASE("cli --flash: props of the other type and app-mode props are skipped")
 {
 	Bus bus;

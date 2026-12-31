@@ -12,11 +12,13 @@
 
 #include "Screen.h"
 #include "FirmwareManager.h"
+#include "PropManager.h"
 
 class FirmwareChooserScreen : public AppScreen,
 							  public Button::Listener,
 							  public ComboBox::Listener,
-							  public FirmwareManager::AsyncListener
+							  public FirmwareManager::AsyncListener,
+							  public PropManager::AsyncListener
 {
 public:
 	FirmwareChooserScreen();
@@ -33,7 +35,10 @@ public:
 	// without running its callback, so the callback never outlives this screen.
 	ScopedMessageBox hwWarningBox;
 
+	String propsIssue; //why the connected props can't be updated together
+
 	void updateVisibility();
+	bool isSelected(const std::shared_ptr<Firmware> &fw) const;
 
 	void paint(Graphics &g) override;
 	void reset() override;
@@ -42,6 +47,7 @@ public:
 	void resized() override;
 
 	void newMessage(const FirmwareManager::FirmwareManagerEvent &e) override;
+	void newMessage(const PropManager::PropManagerEvent &e) override;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FirmwareChooserScreen)
 

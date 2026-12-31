@@ -134,6 +134,8 @@ public:
 
 	// --- What the host did
 
+	juce::String appIdent = "app"; // the installed app's fw_ident; set it before the first request
+
 	std::vector<juce::MemoryBlock> packets; // every report written, in order
 	std::vector<int> readTimeouts;
 	std::vector<int> appResets; // subject of each AppReset
@@ -311,7 +313,7 @@ private:
 		const char gitRev[8] = {'a', 'b', 'c', '1', '2', '3', '4', 0};
 		s.write(gitRev, 8);
 		char ident[20] = {};
-		juce::String(app ? "app" : "boot").copyToUTF8(ident, 20);
+		(app ? appIdent : juce::String("boot")).copyToUTF8(ident, 20);
 		s.write(ident, 20);
 		reply(s);
 	}

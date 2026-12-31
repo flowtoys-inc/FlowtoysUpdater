@@ -26,7 +26,7 @@ public:
 	LinkText bodyText;
 	LinkText helpText;
 
-	bool multipleRevisionsDetected;
+	String propsIssue; //why the connected props can't be updated together
 
 	void paint(Graphics &g) override;
 	void resized() override;
