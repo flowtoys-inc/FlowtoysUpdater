@@ -37,6 +37,14 @@ FirmwareManager::~FirmwareManager()
 	running.swapWith(tasks);
 }
 
+void FirmwareManager::select(std::shared_ptr<Firmware> fw, const StringArray &serials)
+{
+	selectedFirmware = fw;
+	selectedFor = serials;
+	selectedForAnyProp = false;
+	if (fw != nullptr) localIsDefault = fw == localFirmware;
+}
+
 void FirmwareManager::initLoad()
 {
 	if (!isThreadRunning()) startThread();
@@ -99,6 +107,8 @@ bool FirmwareManager::setLocalFirmware(File f, PropType expectedType)
 	if (fw->type != expectedType) return false;
 
 	localFirmware = fw;
+	localIsDefault = true;
+	select(nullptr, {}); //the file replaces an earlier pick
 	return true;
 }
 

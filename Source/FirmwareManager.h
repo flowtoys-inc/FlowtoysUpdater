@@ -98,8 +98,13 @@ public:
 	//background thread while the UI (and a running flash) may still hold
 	//entries — shared ownership keeps them alive (#9).
 	std::shared_ptr<Firmware> selectedFirmware;
+	StringArray selectedFor;         //serials of the props it was picked for
+	bool selectedForAnyProp = false; //"Upload same firmware to more props"
+
+	void select(std::shared_ptr<Firmware> fw, const StringArray& serials);
 
 	std::shared_ptr<Firmware> localFirmware;
+	bool localIsDefault = false; //until another firmware is picked
 
 	void initLoad();
 	void clearFirmwares();

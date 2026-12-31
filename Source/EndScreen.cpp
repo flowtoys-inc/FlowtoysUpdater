@@ -11,6 +11,7 @@
 #include "EndScreen.h"
 #include "ScreenManager.h"
 #include "PropManager.h"
+#include "FirmwareManager.h"
 
 EndScreen::EndScreen() :
 	AppScreen("Complete", COMPLETE),
@@ -47,10 +48,12 @@ void EndScreen::buttonClicked(Button *b)
 {
 	if (b == &resetBT)
 	{
+		FirmwareManager::getInstance()->select(nullptr, {}); //back to the latest
 		screenListeners.call(&ScreenListener::screenFinish, this);
 	}
 	else if (b == &reconnectBT)
 	{
+		FirmwareManager::getInstance()->selectedForAnyProp = true;
 		screenListeners.call(&ScreenListener::gotoScreen, CONNECT);
 	}
 }

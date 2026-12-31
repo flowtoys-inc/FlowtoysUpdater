@@ -36,6 +36,26 @@ public:
 		return revs;
 	}
 
+	std::vector<String> fwIdents() const
+	{
+		if (isFlashing) return identsBeforeFlash;
+		std::vector<String> idents;
+		for (auto* p : props)
+			idents.push_back(p->fwIdentString);
+		return idents;
+	}
+
+	StringArray serials() const
+	{
+		StringArray s;
+		for (auto* p : props)
+			s.add(p->serial);
+		return s;
+	}
+
+	//Why the connected props can't be updated together, or empty
+	String propsIssue() const;
+
 	Array<float> flashProgresses;
 	Array<bool> flashSuccess;
 	Array<bool> processedFlashes;
@@ -56,6 +76,9 @@ public:
 	//background firmware-list refresh can never free it under the flash
 	//threads (#9).
 	std::shared_ptr<Firmware> flashingFirmware;
+
+	//The flash threads read the props' fw_idents back while the UI may ask.
+	std::vector<String> identsBeforeFlash;
 
 	void setSelectedType(PropType t);
 

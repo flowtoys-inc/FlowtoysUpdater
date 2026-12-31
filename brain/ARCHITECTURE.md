@@ -9,8 +9,8 @@ FlowtoysUpdater is a small JUCE GUI app (~3.7k lines of application code). It is
 | # | Screen | What happens |
 |---|---|---|
 | 1 | `PropChooserScreen` | Pick prop type: Capsule 2.0 (PID `0x1000`) or Vision/Club (PID `0x1001`) |
-| 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop; for Vision/Club, all with the same hardware revision, else a red boxed warning (`RevisionWarning.h`, the web updater's `#ff5c5c`) |
-| 3 | `FirmwareChooserScreen` | Pick a downloaded firmware (filtered by hardware compatibility) or a local `.fwimg` file |
+| 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop, and props that can be updated together (below), else a red boxed warning (`RevisionWarning.h`, the web updater's `#ff5c5c`) |
+| 3 | `FirmwareChooserScreen` | Pick a downloaded firmware (filtered by hardware compatibility) or a local `.fwimg` file. The latest for the prop is preselected (below) |
 | 4 | `UploadScreen` | Flash all connected props in parallel; progress bar |
 | 5 | `EndScreen` | Done; restart or flash more props of the same type |
 
@@ -22,6 +22,21 @@ Capsule C and D share firmware and may mix, any other difference is refused, and
 revisions at all. The firmware chooser then offers only firmware every connected prop takes, and its local-file
 "Are you SURE?" warning checks every prop, not just the first. The rule is `FirmwareImage::sameFirmwareFamily`
 and `isHardwareRevCompatibleWithAll`, built on `isHardwareRevCompatible`, the one place the C+D group is defined.
+
+Visions must also be one type (club, spin17, ...), which a prop reports in `fw_ident`. Older Vision firmware
+doesn't name its type, and a prop without firmware can't, so such a Vision is updated alone.
+`PropManager::propsIssue` gives the reason for either refusal; the chooser checks it too, for a prop plugged in later.
+
+What the chooser preselects is `FirmwareDefault::indexOf` (`Source/FirmwareDefault.h`):
+
+- **Normally** the latest firmware of the prop's own type. All Vision types share a version, so "latest"
+  alone would pick whichever file sorts first. The other types stay in the list, to change a prop's type on
+  purpose or to correct a wrong one.
+- **A Vision that doesn't name its type:** nothing, and "upload" stays off until the user picks. The prop
+  reports whatever type it is given, so a wrong pick sticks.
+- **An earlier pick** counts only for the props that were connected when it was made, so a newly connected
+  prop starts on the latest again. "Upload same firmware to more props" keeps the pick for any prop.
+- **A local file** stays the default for every prop until another firmware is picked.
 
 ## Headless mode
 
@@ -39,7 +54,7 @@ network. `CliHid.cpp` passes the HTTPS request in as a function, so `Tests/CliFi
 an in-memory server. The user's side is in [COMMAND-LINE.md](COMMAND-LINE.md).
 
 `--flash` keeps the wizard's safety rules: only props of the image's `usb_pid`, props that need different
-firmware are refused together even with `--force` (Capsule C+D may mix, as on the connect screen), a revision mismatch is refused unless `--force` (the wizard's "Are you SURE?" override),
+firmware are refused together even with `--force` (Capsule C+D may mix, as on the connect screen; Visions must be one known type), a revision mismatch is refused unless `--force` (the wizard's "Are you SURE?" override),
 and Capsule revisions C and D accept each other's firmware. It flashes all matching props in parallel, one
 thread each, like the wizard.
 

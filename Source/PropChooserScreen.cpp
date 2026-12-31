@@ -10,6 +10,7 @@
 
 #include "PropChooserScreen.h"
 #include "PropManager.h"
+#include "FirmwareManager.h"
 
 PropChooserScreen::PropChooserScreen() :
 	AppScreen("Prop Type", PROP_CHOOSE)
@@ -76,6 +77,7 @@ void PropChooserScreen::buttonClicked(Button *b)
 	if (index == -1) return;
 
 	PropManager::getInstance()->setSelectedType((PropType)index);
+	FirmwareManager::getInstance()->selectedForAnyProp = false;
 
 	screenListeners.call(&ScreenListener::screenFinish, this);
 }

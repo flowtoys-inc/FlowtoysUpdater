@@ -14,8 +14,7 @@
 
 PropConnectScreen::PropConnectScreen() :
 	AppScreen("Connect Props", CONNECT),
-	flashBT("next step"),
-	multipleRevisionsDetected(false)
+	flashBT("next step")
 {
 	PropManager::getInstance()->addAsyncManagerListener(this);
 	addAndMakeVisible(&flashBT);
@@ -40,7 +39,7 @@ void PropConnectScreen::paint(Graphics &g)
 	r.setTop(bodyText.getBottom() + 10);
 
 	int numProps = PropManager::getInstance()->props.size();
-	bool showWarning = numProps > 0 && multipleRevisionsDetected;
+	bool showWarning = numProps > 0 && propsIssue.isNotEmpty();
 	String s = "";
 
 	if (numProps > 0)
@@ -59,7 +58,7 @@ void PropConnectScreen::paint(Graphics &g)
 		//Header, then the red warning box, then the props list below it.
 		int lineHeight = roundToInt(g.getCurrentFont().getHeight());
 		g.drawFittedText(s, r.removeFromTop(lineHeight * 2), Justification::centredTop, 2);
-		RevisionWarning::draw(g, RevisionWarning::boxIn(r));
+		RevisionWarning::draw(g, RevisionWarning::boxIn(r), propsIssue);
 		r.removeFromTop(RevisionWarning::height + lineHeight);
 		s = "";
 	}
@@ -107,12 +106,10 @@ void PropConnectScreen::reset()
 
 void PropConnectScreen::checkProps()
 {
-	//Props flashed together get one firmware, so they must all take it:
-	//Capsule C and D mix, any other difference is refused (FirmwareImage.h).
 	PropManager *pm = PropManager::getInstance();
-	multipleRevisionsDetected = !FirmwareImage::sameFirmwareFamily(pm->hwRevs(), pm->selectedType == PropType::CAPSULE);
+	propsIssue = pm->propsIssue();
 
-	flashBT.setEnabled(PropManager::getInstance()->props.size() > 0 && !multipleRevisionsDetected);
+	flashBT.setEnabled(pm->props.size() > 0 && propsIssue.isEmpty());
 
 	resized();
 }

@@ -133,6 +133,9 @@ Nothing is written to any prop when the output starts with `refused:`.
   recover.
 - The connected props need different firmware. `--force` doesn't override this: connect fewer props. 1.3.0
   and 1.4.0 check this only for Vision, so there, connect one Capsule revision at a time.
+- Visions of different types are connected, or several and one doesn't say which type it is (its firmware is
+  old or missing). `--force` doesn't override this either: update one kind at a time. 1.4.1 and older don't
+  check this.
 
 | Exit code | Meaning |
 |---|---|

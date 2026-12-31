@@ -11,6 +11,7 @@ juce_add_console_app(FlowtoysUpdaterTests PRODUCT_NAME "FlowtoysUpdaterTests")
 target_sources(FlowtoysUpdaterTests PRIVATE
     VersionUtilsTests.cpp
     FirmwareImageTests.cpp
+    FirmwareDefaultTests.cpp
     PropConstantsTests.cpp
     ConnectPageTextTests.cpp
     FlashOutcomeTests.cpp
