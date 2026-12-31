@@ -46,6 +46,10 @@ void FirmwareChooserScreen::updateVisibility()
 	bool v = FirmwareManager::getInstance()->firmwaresAreLoaded();
 
 	String noFWText = "No firmware available, are you connected to internet?";
+	//A menu left open would offer the old list, perhaps for props that are gone.
+	//Its click can also arrive after this, so item ids are never used twice.
+	fwChooser.hidePopup();
+	firstItemId += fwList.size();
 	fwChooser.clear(dontSendNotification);
 	fwChooser.setTextWhenNoChoicesAvailable(noFWText);
 
@@ -75,7 +79,7 @@ void FirmwareChooserScreen::updateVisibility()
 			continue;
 		}
 
-		fwChooser.addItem(label, i + 1);
+		fwChooser.addItem(label, firstItemId + i);
 		options.push_back({fwList[i]->meta.getProperty("fw_ident", "").toString(), isLocal && fm->localIsDefault, pickCounts && isSelected(fwList[i])});
 	}
 
@@ -88,9 +92,21 @@ void FirmwareChooserScreen::updateVisibility()
 	//notification, so comboBoxChanged only hears the user's picks.
 	fwChooser.setSelectedItemIndex(FirmwareDefault::indexOf(options, pm->fwIdents(), pm->selectedType == CLUB), dontSendNotification);
 	fwChooser.setEnabled(propsIssue.isEmpty());
-	selectBT.setEnabled(propsIssue.isEmpty() && fwChooser.getSelectedId() > 0);
+	selectBT.setEnabled(propsIssue.isEmpty() && chosenFirmware() != nullptr);
 
 	repaint();
+}
+
+std::shared_ptr<Firmware> FirmwareChooserScreen::chosenFirmware() const
+{
+	int id = fwChooser.getSelectedId(); //0 if nothing is selected
+	return id == 0 ? nullptr : fwList[id - firstItemId];
+}
+
+bool FirmwareChooserScreen::isCurrentScreen() const
+{
+	//Not isShowing(), which is false while the window is minimised.
+	return getParentComponent() != nullptr;
 }
 
 bool FirmwareChooserScreen::isSelected(const std::shared_ptr<Firmware>& fw) const
@@ -187,32 +203,36 @@ void FirmwareChooserScreen::resized()
 
 void FirmwareChooserScreen::newMessage(const FirmwareManager::FirmwareManagerEvent&)
 {
-	updateVisibility();
+	//reset() makes the list on entry, and the end of a flash makes it again.
+	if (isCurrentScreen() && !PropManager::getInstance()->isFlashing) updateVisibility();
 }
 
 void FirmwareChooserScreen::newMessage(const PropManager::PropManagerEvent& e)
 {
 	//Plugged in or out after the connect screen let them through. With none
 	//left (a Capsule leaves its bootloader by itself) the list stays as it is.
-	//Not isShowing(), which is false while the window is minimised.
-	bool isCurrentScreen = getParentComponent() != nullptr;
-	if (e.type == PropManager::PropManagerEvent::PROPS_CHANGED && isCurrentScreen && !PropManager::getInstance()->props.isEmpty()) updateVisibility();
+	bool changed = e.type == PropManager::PropManagerEvent::PROPS_CHANGED || e.type == PropManager::PropManagerEvent::FLASHING_FINISHED;
+	if (changed && isCurrentScreen() && !PropManager::getInstance()->props.isEmpty()) updateVisibility();
 }
 
 void FirmwareChooserScreen::comboBoxChanged(ComboBox*)
 {
-	int index = fwChooser.getSelectedId();
-	selectBT.setEnabled(propsIssue.isEmpty() && index > 0);
-	if (index > 0) FirmwareManager::getInstance()->select(fwList[index - 1], listedFor);
+	if (auto fw = chosenFirmware())
+	{
+		selectBT.setEnabled(propsIssue.isEmpty());
+		FirmwareManager::getInstance()->select(fw, listedFor);
+	}
+	else
+		updateVisibility(); //a click from an old menu: back to the default
 }
 
 void FirmwareChooserScreen::buttonClicked(Button* b)
 {
 	if (b == &selectBT)
 	{
-		int index = fwChooser.getSelectedId();
+		std::shared_ptr<Firmware> fw = chosenFirmware();
 		PropManager* pm = PropManager::getInstance();
-		if (index <= 0 || pm->props.isEmpty()) return;
+		if (fw == nullptr || pm->props.isEmpty()) return;
 		//The change notification is async: never upload a choice made for other props.
 		if (pm->serials() != listedFor)
 		{
@@ -220,7 +240,7 @@ void FirmwareChooserScreen::buttonClicked(Button* b)
 			return;
 		}
 		if (pm->propsIssue().isNotEmpty()) return;
-		FirmwareManager::getInstance()->select(fwList[index - 1], listedFor);
+		FirmwareManager::getInstance()->select(fw, listedFor);
 		screenListeners.call(&ScreenListener::screenFinish, this);
 	}
 	else if (b == &chooseFileBT)

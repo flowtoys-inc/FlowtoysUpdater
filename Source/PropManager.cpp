@@ -283,6 +283,7 @@ void PropManager::flash()
 
 	flashingFirmware = f; //keep alive until FLASHING_FINISHED (#9)
 
+	identsBeforeFlash = fwIdents();
 	isFlashing = true;
 
 	flashProgresses.clear();
