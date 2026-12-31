@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.2](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.4.1...v1.4.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep the firmware menu open while downloads run ([#88](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/88)) ([b97868d](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/b97868d5472b566d6211b005beac2635d08d858e))
+* preselect the latest firmware of the Vision's own type ([#87](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/87)) ([3068071](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/3068071b5fc250ad52d7c9443a28f1d31d2411bb))
+* show Complete only when every prop is done ([#89](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/89)) ([152b0b0](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/152b0b08edada5ae791f7537f39c9e1be7aae3fa))
+
 ## [1.4.1](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.4.0...v1.4.1) (2026-12-27)
 
 
