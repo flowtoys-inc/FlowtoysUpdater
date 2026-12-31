@@ -33,10 +33,13 @@ ScreenManager::ScreenManager() :
 
 	for (auto &s : screens)
 		s->addScreenListener(this);
+
+	PropManager::getInstance()->addAsyncManagerListener(this);
 }
 
 ScreenManager::~ScreenManager()
 {
+	if (PropManager::getInstanceWithoutCreating() != nullptr) PropManager::getInstance()->removeAsyncManagerListener(this);
 }
 
 void ScreenManager::paint(Graphics &g)
@@ -117,10 +120,23 @@ void ScreenManager::setScreen(AppScreen *s)
 	curScreen->reset();
 	addAndMakeVisible(curScreen);
 	prevBT.toFront(false);
-	prevBT.setVisible(screens.indexOf(curScreen) > 0 && screens.indexOf(curScreen) < screens.size() - 1);
+	updatePrevButton();
 
 	repaint();
 	resized();
+}
+
+void ScreenManager::updatePrevButton()
+{
+	//Not during a flash: leaving the upload screen could start another one on
+	//the same prop, or drop the props while they are written.
+	int index = screens.indexOf(curScreen);
+	prevBT.setVisible(index > 0 && index < screens.size() - 1 && !PropManager::getInstance()->isFlashing);
+}
+
+void ScreenManager::newMessage(const PropManager::PropManagerEvent &e)
+{
+	if (e.type == PropManager::PropManagerEvent::FLASHING_FINISHED) updatePrevButton();
 }
 
 void ScreenManager::screenFinish(AppScreen *s)
@@ -154,7 +170,7 @@ bool ScreenManager::keyPressed([[maybe_unused]] const KeyPress &e)
 
 void ScreenManager::buttonClicked(Button *b)
 {
-	if (b == &prevBT)
+	if (b == &prevBT && !PropManager::getInstance()->isFlashing)
 	{
 		prevScreen();
 	}

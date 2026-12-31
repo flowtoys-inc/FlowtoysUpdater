@@ -52,6 +52,7 @@ void Prop::flash(MemoryBlock* _dataBlock, int _totalBytesToSend, int _expectedFw
 	this->expectedFwRev = _expectedFwRev;
 	this->flashOutcome = FlashOutcome::Outcome::WrittenUnverified;
 
+	isFlashing = true; //already now, so it can't look done before the thread runs
 	startThread();
 }
 

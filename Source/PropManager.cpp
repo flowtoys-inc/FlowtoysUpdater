@@ -12,6 +12,7 @@
 #include "hidapi.h"
 #include "FirmwareManager.h"
 #include "FirmwareDefault.h"
+#include "FlashProgress.h"
 #include "RevisionWarning.h"
 #include "HidTransport.h"
 
@@ -174,70 +175,36 @@ PropType PropManager::getTypeForProductID(int productID)
 	return propTypeForProductID(productID);
 }
 
-void PropManager::newMessage(const Prop::PropEvent &e)
+void PropManager::newMessage(const Prop::PropEvent &)
 {
-	switch (e.type)
-	{
-		case Prop::PropEvent::FLASHING_PROGRESS:
-			break;
-
-		case Prop::PropEvent::FLASH_ERROR:
-			if (!processedFlashes[props.indexOf(e.prop)])
-			{
-				flashSuccess.set(props.indexOf(e.prop), false);
-				processedFlashes.set(props.indexOf(e.prop), true);
-			}
-			else
-			{
-				jassertfalse;
-			}
-			break;
-
-		case Prop::PropEvent::FLASH_SUCCESS:
-			flashSuccess.set(props.indexOf(e.prop), true);
-			processedFlashes.set(props.indexOf(e.prop), true);
-			break;
-	}
-
+	//Only a sign that something changed: the queue drops events when it is
+	//full, so the result is read from the props.
 	computeProgression();
 }
 
 void PropManager::computeProgression()
 {
-	if (props.isEmpty()) return; //avoid dividing by zero below
+	if (!isFlashing) return; //an event from a flash that already ended
 
-	float totalProgression = 0;
-	int numSuccess = 0;
-	int numErrorred = 0;
-	for (int i = 0; i < props.size(); i++)
+	std::vector<FlashProgress::PropState> states;
+	for (auto &p : props)
 	{
-		if (!props[i]->isFlashing)
-		{
-			totalProgression += 1;
-			if (flashSuccess[i])
-				numSuccess++;
-			else
-				numErrorred++;
-		}
-		else
-		{
-			totalProgression += props[i]->progression;
-		}
+		const bool flashing = p->isFlashing;
+		states.push_back({flashing, !flashing && p->flashSucceeded, p->progression});
 	}
+	const FlashProgress::Summary sum = FlashProgress::summarize(states);
 
-	totalProgression /= props.size();
+	DBG("Total progression " << sum.total << " > success / error : " << sum.numSuccess << " / " << sum.numErrored);
+	queuedNotifier.addMessage(new PropManagerEvent(PropManagerEvent::FLASHING_PROGRESS, sum.total, sum.numSuccess, sum.numErrored));
 
-	DBG("Total progression " << totalProgression << " > success / error : " << numSuccess << " / " << numErrorred);
-	queuedNotifier.addMessage(new PropManagerEvent(PropManagerEvent::FLASHING_PROGRESS, totalProgression, numSuccess, numErrorred));
-
-	if (totalProgression == 1)
+	if (sum.finished)
 	{
 		lastNumVerified = 0;
 		lastNumUnverified = 0;
 		lastFlashedCapsule = false;
 		for (int i = 0; i < props.size(); i++)
 		{
-			if (!flashSuccess[i]) continue;
+			if (!props[i]->flashSucceeded) continue;
 			if (props[i]->flashOutcome == FlashOutcome::Outcome::Verified)
 				lastNumVerified++;
 			else
@@ -246,7 +213,7 @@ void PropManager::computeProgression()
 		}
 
 		isFlashing = false; //first, so listeners see the props' new types
-		queuedNotifier.addMessage(new PropManagerEvent(PropManagerEvent::FLASHING_FINISHED, totalProgression, numSuccess, numErrorred));
+		queuedNotifier.addMessage(new PropManagerEvent(PropManagerEvent::FLASHING_FINISHED, sum.total, sum.numSuccess, sum.numErrored));
 		flashingFirmware.reset(); //flash done, firmware no longer needs pinning (#9)
 	}
 }
@@ -286,16 +253,8 @@ void PropManager::flash()
 	identsBeforeFlash = fwIdents();
 	isFlashing = true;
 
-	flashProgresses.clear();
-	processedFlashes.clear();
-	flashSuccess.clear();
-
 	for (auto &d : props)
 	{
-		flashProgresses.add(0);
-		flashSuccess.add(false);
-		processedFlashes.add(false);
-
 		DBG("Flashing device " << d->infos);
 		d->flash(&flashingFirmware->data, flashingFirmware->totalBytesToSend, flashingFirmware->fwRev);
 	}

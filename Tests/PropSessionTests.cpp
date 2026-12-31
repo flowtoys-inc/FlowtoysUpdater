@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <functional>
 #include "FakeBootloader.h"
+#include "FlashProgress.h"
 #include "PropSession.h"
 
 using Faults = FakeBootloader::Faults;
@@ -26,6 +27,7 @@ struct TestHooks : PropSession::Hooks
 	std::vector<float> progress;
 	std::vector<bool> finished;
 	std::function<void()> onFinished;
+	std::function<void()> onProgress;
 
 	bool shouldExit() override
 	{
@@ -33,7 +35,11 @@ struct TestHooks : PropSession::Hooks
 		return ++polls > maxPolls;
 	}
 	void sleepMs(int ms) override { sleeps.push_back(ms); }
-	void progressChanged(float p) override { progress.push_back(p); }
+	void progressChanged(float p) override
+	{
+		progress.push_back(p);
+		if (onProgress) onProgress();
+	}
 	void flashFinished(bool success) override
 	{
 		finished.push_back(success);
@@ -347,6 +353,28 @@ TEST_CASE("a prop that acknowledges every byte but never reports ProgramDone fai
 	//It waits between those polls instead of spinning.
 	CHECK(std::count(rig.hooks.sleeps.begin(), rig.hooks.sleeps.end(), PropSession::programDoneWaitMs) ==
 		  PropSession::maxConsecutiveMisses - 1);
+}
+
+TEST_CASE("a prop at 100% that then fails is never counted as finished before that")
+{
+	Faults f;
+	f.neverProgramDone = true;
+	Rig rig(f, CLUB, 0x600, 10 * DATA_PACKET_MAX_LENGTH);
+
+	int finishedEarly = 0;
+	auto summary = [&]
+	{ return FlashProgress::summarize({{rig.session.isFlashing, false, rig.session.progression}}); };
+	rig.hooks.onProgress = [&]
+	{
+		if (summary().finished) finishedEarly++;
+	};
+	rig.flash();
+
+	CHECK(std::count(rig.hooks.progress.begin(), rig.hooks.progress.end(), 1.f) > 0);
+	CHECK(finishedEarly == 0);
+	CHECK(rig.hooks.finished == std::vector<bool>{false});
+	CHECK(summary().finished);
+	CHECK(summary().numErrored == 1);
 }
 
 TEST_CASE("misses before flashing starts are not counted towards a disconnect")
