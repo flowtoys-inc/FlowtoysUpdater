@@ -42,6 +42,7 @@ public:
 	void updateVisibility();
 	std::shared_ptr<Firmware> chosenFirmware() const; //or nullptr
 	bool isCurrentScreen() const;
+	bool listIsCurrent() const;
 	bool isSelected(const std::shared_ptr<Firmware> &fw) const;
 
 	void paint(Graphics &g) override;

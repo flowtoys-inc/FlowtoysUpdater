@@ -245,8 +245,8 @@ void PropManager::computeProgression()
 			if (props[i]->type == CAPSULE) lastFlashedCapsule = true;
 		}
 
+		isFlashing = false; //first, so listeners see the props' new types
 		queuedNotifier.addMessage(new PropManagerEvent(PropManagerEvent::FLASHING_FINISHED, totalProgression, numSuccess, numErrorred));
-		isFlashing = false;
 		flashingFirmware.reset(); //flash done, firmware no longer needs pinning (#9)
 	}
 }
