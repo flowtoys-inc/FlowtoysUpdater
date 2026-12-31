@@ -109,6 +109,18 @@ bool FirmwareChooserScreen::isCurrentScreen() const
 	return getParentComponent() != nullptr;
 }
 
+bool FirmwareChooserScreen::listIsCurrent() const
+{
+	if (!fwChooser.isVisible()) return false; //made before any firmware was loaded
+
+	//The hourly check loads every file again, mostly the same ones.
+	auto loaded = FirmwareManager::getInstance()->getFirmwaresForType(PropManager::getInstance()->selectedType, -1);
+	if (loaded.size() != fwList.size()) return false;
+	for (int i = 0; i < loaded.size(); i++)
+		if (loaded[i]->infos != fwList[i]->infos || loaded[i]->data != fwList[i]->data || JSON::toString(loaded[i]->meta) != JSON::toString(fwList[i]->meta)) return false;
+	return true;
+}
+
 bool FirmwareChooserScreen::isSelected(const std::shared_ptr<Firmware>& fw) const
 {
 	FirmwareManager* fm = FirmwareManager::getInstance();
@@ -201,10 +213,15 @@ void FirmwareChooserScreen::resized()
 	fwChooser.setBounds(r.withSizeKeepingCentre(450, 30).translated(0, 80));
 }
 
-void FirmwareChooserScreen::newMessage(const FirmwareManager::FirmwareManagerEvent&)
+void FirmwareChooserScreen::newMessage(const FirmwareManager::FirmwareManagerEvent& e)
 {
 	//reset() makes the list on entry, and the end of a flash makes it again.
-	if (isCurrentScreen() && !PropManager::getInstance()->isFlashing) updateVisibility();
+	if (!isCurrentScreen() || PropManager::getInstance()->isFlashing) return;
+	//Making the list closes an open menu, so only when there is a new one.
+	if (e.type == FirmwareManager::FirmwareManagerEvent::FIRMWARE_LOADED && !listIsCurrent())
+		updateVisibility();
+	else
+		repaint(); //the progress or error text
 }
 
 void FirmwareChooserScreen::newMessage(const PropManager::PropManagerEvent& e)
