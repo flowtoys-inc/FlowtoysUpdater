@@ -11,7 +11,7 @@ FlowtoysUpdater is a small JUCE GUI app (~3.7k lines of application code). It is
 | 1 | `PropChooserScreen` | Pick prop type: Capsule 2.0 (PID `0x1000`) or Vision/Club (PID `0x1001`) |
 | 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop, and props that can be updated together (below), else a red boxed warning (`RevisionWarning.h`, the web updater's `#ff5c5c`) |
 | 3 | `FirmwareChooserScreen` | Pick a downloaded firmware (filtered by hardware compatibility) or a local `.fwimg` file. The latest for the prop is preselected (below) |
-| 4 | `UploadScreen` | Flash all connected props in parallel; progress bar |
+| 4 | `UploadScreen` | Flash all connected props in parallel; progress bar. "Previous" is hidden until every prop is done, updated or failed |
 | 5 | `EndScreen` | Done; restart or flash more props of the same type |
 
 Each screen's real work is triggered from its `reset()` (called on entry). In Debug builds, Cmd+N skips to the next screen for UI testing without hardware.
@@ -64,7 +64,7 @@ thread each, like the wizard.
 - **`FirmwareManager`** — firmware acquisition and parsing. A background thread fetches the catalog at `https://updater.flowtoys.com/firmware/index.json` (parsed in `Source/FirmwareCatalog.h`) and mirrors all `.fwimg` files, checking each one's size and sha256, into `userApplicationDataDirectory/FlowtoysFirmwares`, re-checking hourly. Parsing lives in `Source/FirmwareImage.h`. See [FIRMWARE-FORMAT.md](FIRMWARE-FORMAT.md).
 - **`AppUpdater`** — self-update. Checks `https://updater.flowtoys.com/fusion/update.json` at startup (URLs in `Source/UpdateManifest.h`); on a newer version, offers to download and replace/reinstall the app, after checking the download's size and sha256 against `update.json`. See [SELF-UPDATE.md](SELF-UPDATE.md) for the contract.
 
-Pure logic shared by these (version comparison, download filenames, `.fwimg` parsing, hardware-revision rules, the post-flash read-back verdict, the flash state machine) is extracted into `Source/VersionUtils.h`, `Source/FirmwareImage.h`, `Source/FlashOutcome.h` and `Source/PropSession.{h,cpp}`, which depend only on `juce_core` and are covered by the unit tests in `Tests/`.
+Pure logic shared by these (version comparison, download filenames, `.fwimg` parsing, hardware-revision rules, the post-flash read-back verdict, the flash state machine, when a flash of several props has ended) is extracted into `Source/VersionUtils.h`, `Source/FirmwareImage.h`, `Source/FlashOutcome.h`, `Source/FlashProgress.h` and `Source/PropSession.{h,cpp}`, which depend only on `juce_core` and are covered by the unit tests in `Tests/`.
 
 ## Threads and events
 

@@ -102,7 +102,10 @@ public:
 	juce::String statusRawMessage;
 
 	float progression = 0;
-	bool isFlashing = false;
+	//Set by the flash thread, read on the message thread. flashSucceeded and
+	//flashOutcome are written before isFlashing turns false.
+	std::atomic<bool> isFlashing{false};
+	bool flashSucceeded = false;
 
 	bool bootloaderActive = false;
 	bool appActive = false;

@@ -255,6 +255,7 @@ void PropSession::fail(Hooks& hooks)
 void PropSession::runFlash(Hooks& hooks)
 {
 	numNoResponses = 0;
+	flashSucceeded = false;
 	isFlashing = true;
 	setProgression(0, hooks);
 
@@ -404,6 +405,7 @@ void PropSession::runFlash(Hooks& hooks)
 	}
 
 	progression = 1;
+	flashSucceeded = true;
 	isFlashing = false;
 
 	hooks.flashFinished(true);

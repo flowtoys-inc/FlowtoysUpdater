@@ -56,10 +56,6 @@ public:
 	//Why the connected props can't be updated together, or empty
 	String propsIssue() const;
 
-	Array<float> flashProgresses;
-	Array<bool> flashSuccess;
-	Array<bool> processedFlashes;
-
 	//Outcome counts of the last finished flash, for the end screen
 	int lastNumVerified = 0;
 	int lastNumUnverified = 0;
