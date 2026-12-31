@@ -99,8 +99,8 @@ void FirmwareChooserScreen::updateVisibility()
 
 std::shared_ptr<Firmware> FirmwareChooserScreen::chosenFirmware() const
 {
-	int id = fwChooser.getSelectedId(); //0 if nothing is selected
-	return id == 0 ? nullptr : fwList[id - firstItemId];
+	int itemId = fwChooser.getSelectedId(); //0 if nothing is selected
+	return itemId == 0 ? nullptr : fwList[itemId - firstItemId];
 }
 
 bool FirmwareChooserScreen::isCurrentScreen() const
