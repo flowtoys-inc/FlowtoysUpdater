@@ -35,7 +35,8 @@ public:
 	// without running its callback, so the callback never outlives this screen.
 	ScopedMessageBox hwWarningBox;
 
-	String propsIssue; //why the connected props can't be updated together
+	StringArray listedFor; //serials of the props the list was made for
+	String propsIssue;     //why the connected props can't be updated together
 
 	void updateVisibility();
 	bool isSelected(const std::shared_ptr<Firmware> &fw) const;

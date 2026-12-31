@@ -104,6 +104,7 @@ public:
 	void select(std::shared_ptr<Firmware> fw, const StringArray& serials);
 
 	std::shared_ptr<Firmware> localFirmware;
+	bool localIsDefault = false; //until another firmware is picked
 
 	void initLoad();
 	void clearFirmwares();

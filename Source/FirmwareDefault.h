@@ -24,14 +24,14 @@ namespace FirmwareDefault
 struct Option
 {
 	juce::String ident;     // the image's fw_ident, e.g. "flowOS/club"
-	bool isLocal = false;   // the file the user chose from disk
+	bool isLocal = false;   // the file the user chose from disk, until they pick another
 	bool wasPicked = false; // picked by the user, and the pick still counts (pickCounts)
 };
 
 // Whether a Vision's fw_ident says which type it is.
 inline bool namesType(const juce::String& ident)
 {
-	return ident.isNotEmpty() && ident != "flowOS";
+	return ident.isNotEmpty() && ident != "flowOS" && ident != "unknown"; // "unknown": unreadable, see PropSession
 }
 
 // Why Visions with these fw_idents can't be updated together: one firmware

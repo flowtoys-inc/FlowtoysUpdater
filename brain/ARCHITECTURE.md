@@ -9,7 +9,7 @@ FlowtoysUpdater is a small JUCE GUI app (~3.7k lines of application code). It is
 | # | Screen | What happens |
 |---|---|---|
 | 1 | `PropChooserScreen` | Pick prop type: Capsule 2.0 (PID `0x1000`) or Vision/Club (PID `0x1001`) |
-| 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop; that can be updated together (below), else a red boxed warning (`RevisionWarning.h`, the web updater's `#ff5c5c`) |
+| 2 | `PropConnectScreen` | Wait for props on USB; shows per-type connect instructions (`ConnectPageText.h`, drawn with links by `LinkText`). "Next" needs ≥1 prop, and props that can be updated together (below), else a red boxed warning (`RevisionWarning.h`, the web updater's `#ff5c5c`) |
 | 3 | `FirmwareChooserScreen` | Pick a downloaded firmware (filtered by hardware compatibility) or a local `.fwimg` file. The latest for the prop is preselected (below) |
 | 4 | `UploadScreen` | Flash all connected props in parallel; progress bar |
 | 5 | `EndScreen` | Done; restart or flash more props of the same type |
@@ -36,7 +36,7 @@ What the chooser preselects is `FirmwareDefault::indexOf` (`Source/FirmwareDefau
   reports whatever type it is given, so a wrong pick sticks.
 - **An earlier pick** counts only for the props that were connected when it was made, so a newly connected
   prop starts on the latest again. "Upload same firmware to more props" keeps the pick for any prop.
-- **A local file** stays the default until another firmware is picked, and again for the next prop.
+- **A local file** stays the default for every prop until another firmware is picked.
 
 ## Headless mode
 

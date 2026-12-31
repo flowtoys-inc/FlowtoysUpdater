@@ -51,6 +51,7 @@ void FirmwareChooserScreen::updateVisibility()
 
 	PropManager* pm = PropManager::getInstance();
 	FirmwareManager* fm = FirmwareManager::getInstance();
+	listedFor = pm->serials();
 	propsIssue = pm->propsIssue();
 
 	fwList = fm->getFirmwaresForType(pm->selectedType, -1);
@@ -58,7 +59,7 @@ void FirmwareChooserScreen::updateVisibility()
 	//Offer only firmware that every connected prop takes, not just the first.
 	std::vector<int> targetHWs = pm->hwRevs();
 
-	const bool pickCounts = FirmwareDefault::pickCounts(fm->selectedFor, pm->serials(), fm->selectedForAnyProp);
+	const bool pickCounts = FirmwareDefault::pickCounts(fm->selectedFor, listedFor, fm->selectedForAnyProp);
 	std::vector<FirmwareDefault::Option> options; //parallel to the chooser's items
 	for (int i = 0; i < fwList.size(); i++)
 	{
@@ -75,7 +76,7 @@ void FirmwareChooserScreen::updateVisibility()
 		}
 
 		fwChooser.addItem(label, i + 1);
-		options.push_back({fwList[i]->meta.getProperty("fw_ident", "").toString(), isLocal, pickCounts && isSelected(fwList[i])});
+		options.push_back({fwList[i]->meta.getProperty("fw_ident", "").toString(), isLocal && fm->localIsDefault, pickCounts && isSelected(fwList[i])});
 	}
 
 	fwChooser.setTextWhenNothingSelected(fwChooser.getNumItems() > 0 ? "select a firmware" : noFWText);
@@ -193,14 +194,16 @@ void FirmwareChooserScreen::newMessage(const PropManager::PropManagerEvent& e)
 {
 	//Plugged in or out after the connect screen let them through. With none
 	//left (a Capsule leaves its bootloader by itself) the list stays as it is.
-	if (e.type == PropManager::PropManagerEvent::PROPS_CHANGED && isShowing() && !PropManager::getInstance()->props.isEmpty()) updateVisibility();
+	//Not isShowing(), which is false while the window is minimised.
+	bool isCurrentScreen = getParentComponent() != nullptr;
+	if (e.type == PropManager::PropManagerEvent::PROPS_CHANGED && isCurrentScreen && !PropManager::getInstance()->props.isEmpty()) updateVisibility();
 }
 
 void FirmwareChooserScreen::comboBoxChanged(ComboBox*)
 {
 	int index = fwChooser.getSelectedId();
 	selectBT.setEnabled(propsIssue.isEmpty() && index > 0);
-	if (index > 0) FirmwareManager::getInstance()->select(fwList[index - 1], PropManager::getInstance()->serials());
+	if (index > 0) FirmwareManager::getInstance()->select(fwList[index - 1], listedFor);
 }
 
 void FirmwareChooserScreen::buttonClicked(Button* b)
@@ -209,8 +212,15 @@ void FirmwareChooserScreen::buttonClicked(Button* b)
 	{
 		int index = fwChooser.getSelectedId();
 		PropManager* pm = PropManager::getInstance();
-		if (index <= 0 || pm->propsIssue().isNotEmpty()) return;
-		FirmwareManager::getInstance()->select(fwList[index - 1], pm->serials());
+		if (index <= 0 || pm->props.isEmpty()) return;
+		//The change notification is async: never upload a choice made for other props.
+		if (pm->serials() != listedFor)
+		{
+			updateVisibility();
+			return;
+		}
+		if (pm->propsIssue().isNotEmpty()) return;
+		FirmwareManager::getInstance()->select(fwList[index - 1], listedFor);
 		screenListeners.call(&ScreenListener::screenFinish, this);
 	}
 	else if (b == &chooseFileBT)

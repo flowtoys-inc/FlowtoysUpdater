@@ -11,6 +11,8 @@
     --flash applies the same safety rules as the wizard:
     - only props of the image's type (its usb_pid) are flashed
     - Vision/Club props with differing hardware revisions are refused
+    - Visions of different types, or several when one doesn't name its type,
+      are refused, even with --force
     - a hardware revision the image isn't made for is refused unless --force,
       the command-line form of the wizard's "Are you SURE?" override
     - Capsule revisions C and D accept each other's firmware

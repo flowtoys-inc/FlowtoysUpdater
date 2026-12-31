@@ -92,6 +92,12 @@ TEST_CASE("A file the user chose from disk is the default, unless they then pick
 	CHECK(indexOf(options, Idents{"flowOS/club"}, true) == 1);
 }
 
+TEST_CASE("A type the prop reported unreadably is not a known type")
+{
+	// PropSession turns text it can't read into "unknown".
+	CHECK(FirmwareDefault::visionTypesIssue({"unknown", "unknown"}).startsWith("one of these props"));
+}
+
 TEST_CASE("Nothing to choose from, or no prop, means no default")
 {
 	CHECK(indexOf({}, Idents{"flowOS"}, false) == -1);
