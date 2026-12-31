@@ -18,6 +18,10 @@ target_sources(FlowtoysUpdaterTests PRIVATE
     FlashProgressTests.cpp
     PropSessionTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/PropSession.cpp
+    PropManagerTests.cpp
+    ${CMAKE_SOURCE_DIR}/Source/PropManager.cpp
+    ${CMAKE_SOURCE_DIR}/Source/Prop.cpp
+    ${CMAKE_SOURCE_DIR}/Source/FirmwareManager.cpp
     CliTests.cpp
     ${CMAKE_SOURCE_DIR}/Source/Cli.cpp
     CliFirmwareTests.cpp
@@ -34,8 +38,12 @@ target_link_libraries(FlowtoysUpdaterTests PRIVATE
     Catch2::Catch2WithMain
     juce::juce_core
     juce::juce_cryptography
+    juce::juce_events    # PropManagerTests
     juce::juce_graphics  # RevisionWarningTests draws into an Image
+    hidapi::hidapi
     juce::juce_recommended_config_flags)
+
+juce_generate_juce_header(FlowtoysUpdaterTests)
 
 flowtoys_enable_warnings(FlowtoysUpdaterTests)
 

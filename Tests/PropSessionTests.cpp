@@ -135,6 +135,7 @@ TEST_CASE("a healthy Vision flashes every byte, verifies, then boots the app")
 	CHECK(rig.hooks.finished == std::vector<bool>{true});
 	CHECK(rig.flashMatchesImage());
 	CHECK(rig.session.flashOutcome == Outcome::Verified);
+	CHECK(rig.session.flashSucceeded);
 	CHECK(rig.session.progression == 1.0f);
 	CHECK_FALSE(rig.session.isFlashing);
 
@@ -375,6 +376,17 @@ TEST_CASE("a prop at 100% that then fails is never counted as finished before th
 	CHECK(rig.hooks.finished == std::vector<bool>{false});
 	CHECK(summary().finished);
 	CHECK(summary().numErrored == 1);
+}
+
+TEST_CASE("a failed flash after a good one doesn't keep the good result")
+{
+	Rig rig;
+	rig.flash();
+	REQUIRE(rig.session.flashSucceeded);
+
+	rig.flash(imageFwRev + 1); //the read-back no longer matches
+	CHECK(rig.hooks.finished == std::vector<bool>{true, false});
+	CHECK_FALSE(rig.session.flashSucceeded);
 }
 
 TEST_CASE("misses before flashing starts are not counted towards a disconnect")
