@@ -75,7 +75,7 @@ with `Network::waitForWorker` (`Source/Network.h`), which ends the process if a 
 Destroying either one under its running thread corrupts memory. Before 1.4.1, quitting during the first
 firmware download crashed that way (seen on Linux, 2026-12-26).
 
-Cross-thread UI notification goes through `QueuedNotifier<T>` (`Source/QueuedNotifier.h`), a FIFO + `AsyncUpdater` event bus: background threads post event objects, listeners receive them on the message thread. Screens subscribe to the managers' notifiers and repaint on events.
+Cross-thread UI notification goes through `QueuedNotifier<T>` (`Source/QueuedNotifier.h`), a FIFO + `AsyncUpdater` event bus: background threads post event objects, listeners receive them on the message thread. Screens subscribe to the managers' notifiers and repaint on events. A full queue drops events, so never rely on one arriving: during a flash the 10 Hz timer also checks whether every prop is done.
 
 Firmware is shared as `std::shared_ptr<Firmware>`, so the hourly refresh can't free a firmware the UI or a flash thread still holds (#9). HID reads time out after 1 s and enumerated handles are closed (#10). The 10 Hz `hid_enumerate` still runs on the message thread.
 

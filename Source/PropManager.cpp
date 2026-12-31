@@ -163,7 +163,11 @@ void PropManager::reset()
 
 void PropManager::timerCallback()
 {
-	checkProps();
+	//The queue can drop a prop's last event, so don't count on it to end a flash.
+	if (isFlashing)
+		computeProgression();
+	else
+		checkProps();
 }
 
 
