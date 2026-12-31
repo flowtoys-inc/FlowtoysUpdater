@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.4.2...v1.4.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* end a flash even if a prop's last event is dropped ([#90](https://github.com/flowtoys-inc/FlowtoysUpdater/issues/90)) ([1c5cc2d](https://github.com/flowtoys-inc/FlowtoysUpdater/commit/1c5cc2d76c33e8b122b78414c895d56985eca82c))
+
 ## [1.4.2](https://github.com/flowtoys-inc/FlowtoysUpdater/compare/v1.4.1...v1.4.2) (2026-12-31)
 
 
